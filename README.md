@@ -4,8 +4,8 @@ A guided path through the ten problems that keep showing up in React
 live-coding interviews. You write the code in your editor, run one command, and
 get a **PASS / FAIL** grade from an automated test suite.
 
-The interview problems are marked ★: the original ten, plus five more classics
-in stage 8. Between them are **14 short warm-up exercises** that each introduce
+The interview problems are marked ★: the original ten, five more classics in
+stage 8, and seven code-review exercises in stage 9. Between them are **14 short warm-up exercises** that each introduce
 *one* new idea, so that by the time you reach a ★ problem you have already used
 every hook it needs. Every brief starts with a
 **Builds on / New here** note telling you exactly what the step up is.
@@ -85,6 +85,44 @@ the earlier stages, so do them after stage 7.
 | 27 | ★ [Modal dialog](exercises/27-modal-dialog/README.md) | Intermediate | Portals, focus & document events | `Modal.jsx` |
 | 28 | ★ [Data table: sort, filter, paginate](exercises/28-data-table/README.md) | Intermediate | Derived data pipelines | `DataTable.jsx` |
 | 29 | ★ [Data fetching: loading, errors and race conditions](exercises/29-data-fetching/README.md) | Advanced | Async effects & cancellation | `UserProfile.jsx` |
+
+### Stage 9 · Code review
+
+Many interviews now hand you working-looking code and ask you to **review** it.
+Each exercise here is a pull request: a short description of what it should do,
+the code, and the number of problems hidden in it. They're the React gotchas
+that come up most in real reviews.
+
+How to do one:
+
+1. **Read before you run.** Treat the file as a diff on GitHub. For each problem,
+   add a `// REVIEW:` comment above the line: *what's wrong*, *why it matters*,
+   *what to do instead*.
+2. **Fix it** and run the grader. The tests check what the PR promises, so a
+   problem you missed shows up as a failing requirement.
+3. **Compare** your comments with the model review in the Full explainer. It also
+   lists things that *look* wrong but are fine, because knowing when not to
+   comment matters too.
+
+| # | Exercise | Level | Gotchas | You edit |
+|---|----------|-------|---------|----------|
+| 30 | ★ [Code review: settings panel](exercises/30-review-lazy-state/README.md) | Beginner | Lazy state init, side effects in render, mutating state | `SettingsPanel.jsx` |
+| 31 | ★ [Code review: order summary](exercises/31-review-derived-state/README.md) | Beginner | Props copied into state, state synced with effects | `CartSummary.jsx` |
+| 32 | ★ [Code review: product grid](exercises/32-review-memo-props/README.md) | Intermediate | `memo` defeated by inline objects and functions | `ProductGrid.jsx` |
+| 33 | ★ [Code review: invoice editor](exercises/33-review-stale-deps/README.md) | Intermediate | Stale `useMemo`/`useCallback` deps, `.sort()` mutation | `Invoice.jsx` |
+| 34 | ★ [Code review: search results](exercises/34-review-effect-deps/README.md) | Intermediate | Object dependency → refetch loop, race condition | `SearchResults.jsx` |
+| 35 | ★ [Code review: contact list](exercises/35-review-keys-identity/README.md) | Intermediate | Index keys, component defined inside a component | `ContactList.jsx` |
+| 36 | ★ [Code review: activity feed](exercises/36-review-capstone/README.md) | Advanced | Mixed: rules of hooks, stale interval, leaks, mutation, keys | `ActivityFeed.jsx` |
+
+**Giving a review in an interview**
+
+- Start with a one-line summary: how many problems, and how serious.
+- For each comment: what's wrong, the user-visible impact, and the fix.
+- Label severity: *blocker*, *bug*, *performance*, *nit*. Don't let nits bury blockers.
+- Say why something is fine when it looks suspicious (an inline arrow passed to a
+  plain `<button>` doesn't need `useCallback`).
+- Suggest tooling where it applies: the `react-hooks` ESLint rules catch the
+  stale-dependency and rules-of-hooks problems automatically.
 
 ## Setup
 

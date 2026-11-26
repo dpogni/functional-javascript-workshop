@@ -60,3 +60,58 @@ export function fakeFetchUser(id, { signal } = {}) {
     });
   });
 }
+
+// ---- Stage 9 (code review) demos ------------------------------------------
+
+export const GRID_PRODUCTS = [
+  { id: 'a', name: 'Coffee', price: 3.5 },
+  { id: 'b', name: 'Bagel', price: 2.25 },
+  { id: 'c', name: 'Juice', price: 4 },
+];
+
+export const CART_ITEMS = [
+  { id: 1, name: 'Coffee beans', price: 12.5, qty: 2 },
+  { id: 2, name: 'Filter papers', price: 4, qty: 1 },
+];
+
+export const INVOICE_ITEMS = [
+  { id: 1, name: 'Hosting', price: 20, qty: 1 },
+  { id: 2, name: 'Domain', price: 12, qty: 2 },
+  { id: 3, name: 'Support', price: 5, qty: 3 },
+];
+
+export const CONTACTS = [
+  { id: 'a', name: 'Ada' },
+  { id: 'g', name: 'Grace' },
+  { id: 'l', name: 'Linus' },
+];
+
+export const ACTIVITY = [
+  { id: 2, text: 'Starred a repo' },
+  { id: 1, text: 'Signed up' },
+];
+
+const CATALOG = [
+  { id: 1, name: 'Green tea', inStock: true },
+  { id: 2, name: 'Black tea', inStock: false },
+  { id: 3, name: 'Mint tea', inStock: true },
+  { id: 4, name: 'Espresso', inStock: true },
+  { id: 5, name: 'Cold brew coffee', inStock: false },
+];
+
+// A pretend search API that counts its requests, so a refetch loop is visible.
+let searchRequests = 0;
+export const searchRequestCount = () => searchRequests;
+export function fakeSearch(query, { inStockOnly = false, limit = 20 } = {}) {
+  searchRequests += 1;
+  const q = query.trim().toLowerCase();
+  return new Promise((resolve) =>
+    setTimeout(
+      () =>
+        resolve(
+          CATALOG.filter((p) => p.name.toLowerCase().includes(q) && (!inStockOnly || p.inStock)).slice(0, limit)
+        ),
+      300
+    )
+  );
+}
