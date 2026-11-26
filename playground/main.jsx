@@ -31,7 +31,102 @@ import FileExplorer from '../exercises/26-file-explorer/FileExplorer.jsx';
 import Modal from '../exercises/27-modal-dialog/Modal.jsx';
 import DataTable from '../exercises/28-data-table/DataTable.jsx';
 import UserProfile from '../exercises/29-data-fetching/UserProfile.jsx';
-import { FILE_TREE, TABLE_COLUMNS, TABLE_ROWS, fakeFetchUser } from './sampleData.js';
+import SettingsPanel from '../exercises/30-review-lazy-state/SettingsPanel.jsx';
+import CartSummary from '../exercises/31-review-derived-state/CartSummary.jsx';
+import ProductGrid from '../exercises/32-review-memo-props/ProductGrid.jsx';
+import Invoice from '../exercises/33-review-stale-deps/Invoice.jsx';
+import SearchResults from '../exercises/34-review-effect-deps/SearchResults.jsx';
+import ContactList from '../exercises/35-review-keys-identity/ContactList.jsx';
+import ActivityFeed from '../exercises/36-review-capstone/ActivityFeed.jsx';
+import { useEffect } from 'react';
+import {
+  FILE_TREE,
+  TABLE_COLUMNS,
+  TABLE_ROWS,
+  fakeFetchUser,
+  GRID_PRODUCTS,
+  CART_ITEMS,
+  INVOICE_ITEMS,
+  CONTACTS,
+  ACTIVITY,
+  fakeSearch,
+  searchRequestCount,
+} from './sampleData.js';
+
+function CartDemo() {
+  const [items, setItems] = useState(CART_ITEMS);
+  const [coupon, setCoupon] = useState(null);
+  return (
+    <div>
+      <button onClick={() => setItems((all) => [...all, { id: Date.now(), name: 'Mug', price: 9, qty: 1 }])}>Add a mug</button>{' '}
+      <button onClick={() => setCoupon((c) => (c ? null : { code: 'TEN', percentOff: 10 }))}>
+        {coupon ? 'Remove coupon' : 'Apply coupon TEN'}
+      </button>
+      <CartSummary items={items} coupon={coupon} />
+    </div>
+  );
+}
+
+function GridDemo() {
+  const [currency, setCurrency] = useState('USD');
+  return (
+    <div>
+      <label>
+        Currency{' '}
+        <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+          <option>USD</option>
+          <option>EUR</option>
+          <option>GBP</option>
+        </select>
+      </label>
+      <ProductGrid products={GRID_PRODUCTS} currency={currency} />
+    </div>
+  );
+}
+
+function InvoiceDemo() {
+  const [taxRate, setTaxRate] = useState(0.1);
+  return (
+    <div>
+      <label>
+        Tax rate (parent prop){' '}
+        <select value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value))}>
+          <option value={0.1}>10%</option>
+          <option value={0.2}>20%</option>
+        </select>
+      </label>
+      <Invoice items={INVOICE_ITEMS} taxRate={taxRate} onSubmit={(v) => alert(JSON.stringify(v))} />
+    </div>
+  );
+}
+
+function SearchDemo() {
+  const [query, setQuery] = useState('tea');
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 500);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <div>
+      <label>
+        Query (parent prop) <input value={query} onChange={(e) => setQuery(e.target.value)} />
+      </label>
+      <p style={{ color: '#666', fontSize: 13 }}>Requests made so far: {searchRequestCount()}</p>
+      <SearchResults query={query} search={fakeSearch} />
+    </div>
+  );
+}
+
+function FeedDemo() {
+  const [signedIn, setSignedIn] = useState(true);
+  return (
+    <div>
+      <button onClick={() => setSignedIn((s) => !s)}>{signedIn ? 'Sign out' : 'Sign in'}</button>
+      <ActivityFeed user={signedIn ? { name: 'Ada' } : null} initialEvents={ACTIVITY} />
+    </div>
+  );
+}
 
 function ModalDemo() {
   const [open, setOpen] = useState(false);
@@ -207,6 +302,13 @@ const DEMOS = {
   '27 Modal': ModalDemo,
   '28 Data table': () => <DataTable columns={TABLE_COLUMNS} rows={TABLE_ROWS} />,
   '29 Data fetching': FetchDemo,
+  '30 Review: settings': () => <SettingsPanel />,
+  '31 Review: order summary': CartDemo,
+  '32 Review: product grid': GridDemo,
+  '33 Review: invoice': InvoiceDemo,
+  '34 Review: search': SearchDemo,
+  '35 Review: contacts': () => <ContactList initialContacts={CONTACTS} />,
+  '36 Review: activity feed': FeedDemo,
 };
 
 function App() {

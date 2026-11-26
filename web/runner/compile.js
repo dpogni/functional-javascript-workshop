@@ -7,7 +7,7 @@ import * as jsxDevRuntime from 'react/jsx-dev-runtime';
 
 // Read-only helper files that exercise code may import with a relative path.
 // Must be the very same module instances the tests import.
-const helperModules = import.meta.glob('../../exercises/*/{renderTracker,slowFilter}.js', { eager: true });
+const helperModules = import.meta.glob('../../exercises/*/{renderTracker,slowFilter,settingsStore}.js', { eager: true });
 
 const builtins = {
   react: React,

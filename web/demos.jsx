@@ -1,7 +1,19 @@
 // Live previews: how each exercise is shown in the "Preview" tab.
 // `mod` is the module compiled from the code in the editor.
-import { useState } from 'react';
-import { FILE_TREE, TABLE_COLUMNS, TABLE_ROWS, fakeFetchUser } from '../playground/sampleData.js';
+import { useEffect, useState } from 'react';
+import {
+  FILE_TREE,
+  TABLE_COLUMNS,
+  TABLE_ROWS,
+  fakeFetchUser,
+  GRID_PRODUCTS,
+  CART_ITEMS,
+  INVOICE_ITEMS,
+  CONTACTS,
+  ACTIVITY,
+  fakeSearch,
+  searchRequestCount,
+} from '../playground/sampleData.js';
 
 const FAQ = [
   { id: 'a', title: 'What is React?', content: 'A UI library.' },
@@ -236,6 +248,95 @@ export const demos = {
         </div>
         <Note>User 1 takes 2s, user 2 takes 0.4s, user 3 fails every other time. Click 1 then 2 quickly.</Note>
         <UserProfile userId={userId} fetchUser={fakeFetchUser} />
+      </div>
+    );
+  },
+
+  '30-review-lazy-state': component(),
+
+  '31-review-derived-state': function Demo({ mod }) {
+    const CartSummary = mod.default;
+    const [items, setItems] = useState(CART_ITEMS);
+    const [coupon, setCoupon] = useState(null);
+    return (
+      <div>
+        <button onClick={() => setItems((all) => [...all, { id: all.length + 1, name: 'Mug', price: 9, qty: 1 }])}>
+          Add a mug
+        </button>
+        <button onClick={() => setCoupon((c) => (c ? null : { code: 'TEN', percentOff: 10 }))}>
+          {coupon ? 'Remove coupon' : 'Apply coupon TEN'}
+        </button>
+        <Note>These buttons change the props the parent passes in.</Note>
+        <CartSummary items={items} coupon={coupon} />
+      </div>
+    );
+  },
+
+  '32-review-memo-props': function Demo({ mod }) {
+    const ProductGrid = mod.default;
+    const [currency, setCurrency] = useState('USD');
+    return (
+      <div>
+        <label>
+          Currency (parent prop){' '}
+          <select value={currency} onChange={(e) => setCurrency(e.target.value)}>
+            <option>USD</option>
+            <option>EUR</option>
+            <option>GBP</option>
+          </select>
+        </label>
+        <ProductGrid products={GRID_PRODUCTS} currency={currency} />
+      </div>
+    );
+  },
+
+  '33-review-stale-deps': function Demo({ mod }) {
+    const Invoice = mod.default;
+    const [taxRate, setTaxRate] = useState(0.1);
+    const [sent, setSent] = useState(null);
+    return (
+      <div>
+        <label>
+          Tax rate (parent prop){' '}
+          <select value={taxRate} onChange={(e) => setTaxRate(Number(e.target.value))}>
+            <option value={0.1}>10%</option>
+            <option value={0.2}>20%</option>
+          </select>
+        </label>
+        <Invoice items={INVOICE_ITEMS} taxRate={taxRate} onSubmit={setSent} />
+        <Note>{sent ? `onSubmit(${JSON.stringify(sent)})` : 'onSubmit not called yet'}</Note>
+      </div>
+    );
+  },
+
+  '34-review-effect-deps': function Demo({ mod }) {
+    const SearchResults = mod.default;
+    const [query, setQuery] = useState('tea');
+    const [, tick] = useState(0);
+    useEffect(() => {
+      const id = setInterval(() => tick((n) => n + 1), 500);
+      return () => clearInterval(id);
+    }, []);
+    return (
+      <div>
+        <label>
+          Query (parent prop) <input value={query} onChange={(e) => setQuery(e.target.value)} />
+        </label>
+        <Note>Requests made so far: {searchRequestCount()}. (This demo re-renders twice a second.)</Note>
+        <SearchResults query={query} search={fakeSearch} />
+      </div>
+    );
+  },
+
+  '35-review-keys-identity': component({ initialContacts: CONTACTS }),
+
+  '36-review-capstone': function Demo({ mod }) {
+    const ActivityFeed = mod.default;
+    const [signedIn, setSignedIn] = useState(true);
+    return (
+      <div>
+        <button onClick={() => setSignedIn((s) => !s)}>{signedIn ? 'Sign out' : 'Sign in'}</button>
+        <ActivityFeed user={signedIn ? { name: 'Ada' } : null} initialEvents={ACTIVITY} />
       </div>
     );
   },
