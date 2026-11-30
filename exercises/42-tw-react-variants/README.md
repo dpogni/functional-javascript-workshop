@@ -1,8 +1,8 @@
-# 42 · Tailwind + React: Button variants
+# 6 · Tailwind + React: Button variants
 
-**Stage:** 10 · Tailwind CSS · **Level:** Intermediate · **Topic:** Component variants, class merging, the dynamic-class trap · **File:** `Button.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Intermediate · **Topic:** Component variants, class merging, the dynamic-class trap · **File:** `Button.jsx`
 
-**Builds on:** states (40), tokens (41).  
+**Builds on:** states (4), tokens (5).  
 **New here:** how Tailwind finds your classes (and why `bg-${color}-600`
 silently fails), mapping props to class strings, and merging a parent's
 `className` with `clsx` + `tailwind-merge`.
@@ -72,7 +72,7 @@ No stray `"undefined"` class when no `className` is given.
 
 ## Check it
 
-Press **▶ Run tests**, or `npm run check 42`.
+Press **▶ Run tests**, or `npm run check tw-6`.
 
 <details><summary>Hint</summary>
 

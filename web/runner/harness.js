@@ -71,7 +71,8 @@ export const vi = {
 };
 
 // ---- describe / test -------------------------------------------------------
-const TEST_TIMEOUT = 5000;
+// Generous: the first TypeScript check in a page loads the compiler.
+const TEST_TIMEOUT = 30000;
 let suites = [];
 let tests = [];
 const hooks = { beforeEach: [], afterEach: [] };

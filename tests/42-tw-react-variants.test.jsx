@@ -9,7 +9,7 @@ beforeEach(() => setupTailwind({ alsoScan: 'px-8 bg-emerald-600 w-full' }));
 const button = (name = 'Save') => screen.getByRole('button', { name });
 const classes = (el) => el.className.split(/\s+/).filter(Boolean);
 
-describe('42 · Tailwind + React: Button variants', () => {
+describe('6 · Tailwind + React: Button variants', () => {
   test('defaults: primary, md: indigo-600 / white, 40px tall, 16px side padding, 14px medium text', async () => {
     render(<Button>Save</Button>);
     const s = style(button());

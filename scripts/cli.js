@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSy
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TRACKS, classify, compareIds, isTailwind } from '../web/tracks.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PROGRESS_FILE = join(ROOT, '.progress.json');
@@ -17,9 +18,23 @@ const dim = color('2');
 const bold = color('1');
 
 const exercises = readdirSync(join(ROOT, 'exercises'), { withFileTypes: true })
-  .filter((d) => d.isDirectory() && /^\d\d-/.test(d.name))
+  .filter((d) => d.isDirectory() && classify(d.name))
   .map((d) => d.name)
-  .sort();
+  .sort(compareIds);
+
+const AREA_NAMES = {
+  react: (e) => classify(e).track === 'react' && classify(e).set === 'a',
+  'react-a': (e) => classify(e).track === 'react' && classify(e).set === 'a',
+  'react-b': (e) => classify(e).track === 'react' && classify(e).set === 'b',
+  tailwind: (e) => classify(e).track === 'tailwind',
+  typescript: (e) => classify(e).track === 'typescript',
+  ts: (e) => classify(e).track === 'typescript',
+};
+const areaLabel = (e) => {
+  const c = classify(e);
+  const track = TRACKS.find((t) => t.id === c.track);
+  return c.set ? `${track.label} · ${track.sets.find((s) => s.id === c.set).label}` : track.label;
+};
 
 const readme = (name) => readFileSync(join(ROOT, 'exercises', name, 'README.md'), 'utf8');
 const title = (name) => readme(name).split('\n')[0].replace(/^#\s*\d+\s*·\s*/, '');
@@ -49,11 +64,14 @@ const loadProgress = () => {
 };
 const saveProgress = (p) => writeFileSync(PROGRESS_FILE, JSON.stringify(p, null, 2) + '\n');
 
+/** 3 → React set A #3; r2-3 → set B #3; tw-1 → Tailwind #1; ts-5 → TypeScript #5; or a folder name. */
 function resolveExercise(arg) {
   if (!arg) return null;
-  const n = Number(arg);
-  if (Number.isInteger(n)) return exercises.find((e) => Number(e.slice(0, 2)) === n) ?? null;
-  return exercises.find((e) => e === arg || e.slice(3) === arg) ?? null;
+  const key = String(arg).toLowerCase();
+  const byShort = exercises.find((e) => classify(e).short === key);
+  if (byShort) return byShort;
+  if (/^\d+$/.test(key)) return exercises.find((e) => Number(e.slice(0, 2)) === Number(key)) ?? null; // e.g. 37 → Tailwind #1
+  return exercises.find((e) => e === key) ?? null;
 }
 
 function requireDeps() {
@@ -68,7 +86,12 @@ function usage() {
 ${bold('React interview workshop')}
 
   npm run progress        show your scoreboard
-  npm run check <n>       grade exercise n (e.g. npm run check 3)
+  npm run check <n>       grade one exercise:
+                            3      React set A #3
+                            r2-3   React set B #3
+                            tw-1   Tailwind #1
+                            ts-5   TypeScript #5
+  npm run check <area>    grade a whole area: react-a, react-b, tailwind, typescript
   npm run check all       grade every exercise
   npm run watch <n>       re-grade exercise n on every save
   npm run dev             run the whole workshop in your browser (editor + grader)
@@ -77,34 +100,41 @@ ${bold('React interview workshop')}
 
 function progress() {
   const p = loadProgress();
-  let passed = 0;
-  console.log(`\n${bold('React interview workshop: progress')}\n`);
+  console.log(`\n${bold('Interview workshop: progress')}`);
+  let currentArea = null;
   let currentStage = null;
+  const totals = new Map();
   for (const ex of exercises) {
+    const area = areaLabel(ex);
+    if (area !== currentArea) {
+      currentArea = area;
+      currentStage = null;
+      console.log(`\n${bold(`━━ ${area} ━━`)}`);
+    }
     if (stage(ex) !== currentStage) {
       currentStage = stage(ex);
       console.log(`\n  ${bold(`Stage ${currentStage}`)}`);
     }
     const r = p[ex];
     const icon = !r ? '⬜' : r.pass ? '✅' : '❌';
-    if (r?.pass) passed++;
+    const t = totals.get(area) ?? { passed: 0, total: 0 };
+    t.total++;
+    if (r?.pass) t.passed++;
+    totals.set(area, t);
     const star = isInterview(ex) ? ' ★' : '';
     const detail = r ? dim(`  ${r.passed}/${r.total} tests`) : '';
-    console.log(`  ${icon}  ${ex.slice(0, 2)}  ${title(ex)}${star}${detail}`);
+    console.log(`  ${icon}  ${classify(ex).short.padEnd(6)} ${title(ex)}${star}${detail}`);
   }
   console.log(dim('\n  ★ = interview problem; the rest are warm-ups that lead up to them'));
-  console.log(`\n  ${bold(`${passed}/${exercises.length} passed`)}`);
-  const next = exercises.find((e) => !p[e]?.pass);
-  if (next) {
-    console.log(`  Next up: ${bold(title(next))}`);
-    console.log(dim(`    read  exercises/${next}/README.md`));
-    console.log(dim(`    grade npm run check ${Number(next.slice(0, 2))}\n`));
-  } else {
-    console.log(green('  🎉 All done. You are interview-ready!\n'));
+  console.log('');
+  for (const [area, t] of totals) {
+    const next = exercises.find((e) => areaLabel(e) === area && !p[e]?.pass);
+    const hint = next ? dim(`  next: npm run check ${classify(next).short}  (${title(next)})`) : green('  done');
+    console.log(`  ${bold(`${area}:`)} ${t.passed}/${t.total}${hint}`);
   }
+  console.log('');
 }
 
-const isTailwind = (name) => name.includes('-tw-');
 
 function printBrowserResult(result) {
   console.log(`   ${result.pass ? green('✓') : red('×')} ${result.suite ? dim(`${result.suite} > `) : ''}${result.name}`);
@@ -189,14 +219,15 @@ async function grade(targets, { useSolutions = false } = {}) {
 
 async function check(arg) {
   requireDeps();
-  const all = arg === 'all';
+  const area = AREA_NAMES[String(arg).toLowerCase()];
+  const all = arg === 'all' || Boolean(area);
   const ex = all ? null : resolveExercise(arg);
   if (!all && !ex) {
-    console.error(red(`Unknown exercise "${arg ?? ''}".`) + ` Use a number 1-${exercises.length} or "all".`);
+    console.error(red(`Unknown exercise "${arg ?? ''}".`) + ' Try 3, r2-3, tw-1, ts-5, an area name, or "all".');
     usage();
     process.exit(1);
   }
-  const targets = all ? exercises : [ex];
+  const targets = area ? exercises.filter(area) : all ? exercises : [ex];
   const summary = await grade(targets);
 
   const p = loadProgress();
@@ -245,7 +276,7 @@ function watch(arg) {
   }
   if (isTailwind(ex)) {
     console.log('Tailwind exercises are graded in a real browser, so watch mode is not available for them.');
-    console.log('Use `npm run dev` (live preview + Run tests), or re-run `npm run check ' + Number(ex.slice(0, 2)) + '`.');
+    console.log('Use `npm run dev` (live preview + Run tests), or re-run `npm run check ' + classify(ex).short + '`.');
     process.exit(0);
   }
   console.log(dim(`Watching exercises/${ex}. Save a file to re-grade. Ctrl+C to stop.\n`));

@@ -1,8 +1,8 @@
-# 38 · Tailwind flexbox: inbox
+# 2 · Tailwind flexbox: inbox
 
-**Stage:** 10 · Tailwind CSS · **Level:** Warm-up · **Topic:** Flexbox, alignment & truncation · **File:** `Inbox.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Warm-up · **Topic:** Flexbox, alignment & truncation · **File:** `Inbox.jsx`
 
-**Builds on:** utilities and scales (37).  
+**Builds on:** utilities and scales (1).  
 **New here:** layout with flex utilities, and the two classes that fix 90% of
 "my flex item overflows" bugs: `shrink-0` and `min-w-0`.
 
@@ -51,7 +51,7 @@ On a **320px** screen nothing may overflow its row.
 
 ## Check it
 
-Press **▶ Run tests**, or `npm run check 38`.
+Press **▶ Run tests**, or `npm run check tw-2`.
 
 <details><summary>Hint</summary>
 

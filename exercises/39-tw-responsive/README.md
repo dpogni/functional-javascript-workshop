@@ -1,8 +1,8 @@
-# 39 · Tailwind responsive: product page
+# 3 · Tailwind responsive: product page
 
-**Stage:** 10 · Tailwind CSS · **Level:** Intermediate · **Topic:** Mobile-first breakpoints & grid · **File:** `ProductPage.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Intermediate · **Topic:** Mobile-first breakpoints & grid · **File:** `ProductPage.jsx`
 
-**Builds on:** utilities (37), flexbox (38).  
+**Builds on:** utilities (1), flexbox (2).  
 **New here:** breakpoint prefixes (`sm:`, `md:`, `lg:`, `xl:`), CSS grid
 utilities, and thinking **mobile first**.
 
@@ -60,7 +60,7 @@ at any width), **8px** corners, `slate-200`
 
 ## Check it
 
-Press **▶ Run tests**, or `npm run check 39`. The tests resize the page to
+Press **▶ Run tests**, or `npm run check tw-3`. The tests resize the page to
 check each breakpoint.
 
 <details><summary>Hint</summary>
@@ -120,7 +120,7 @@ reason about.
 **Grid columns**
 
 `grid-cols-3` is `grid-template-columns: repeat(3, minmax(0, 1fr))`. The
-`minmax(0, …)` matters for the same reason as `min-w-0` in exercise 38: long
+`minmax(0, …)` matters for the same reason as `min-w-0` in exercise 2: long
 content can't blow a column wider than its share.
 
 **Container queries: the modern alternative**

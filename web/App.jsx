@@ -3,7 +3,8 @@ import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 import { Prec } from '@codemirror/state';
 import { keymap } from '@codemirror/view';
-import { exercises, stages, byId } from './catalog.js';
+import { exercises, byId, listFor, stagesOf } from './catalog.js';
+import { TRACKS } from './tracks.js';
 import {
   loadCode,
   saveCode,
@@ -36,23 +37,23 @@ function useCurrentExercise() {
 
 const levelClass = (level) => `level level-${level.toLowerCase().replace(/[^a-z]/g, '')}`;
 
-function Sidebar({ current, progress, open, onClose }) {
-  const passed = exercises.filter((e) => progress[e.id]?.pass).length;
+function Sidebar({ current, list, progress, open, onClose }) {
+  const passed = list.filter((e) => progress[e.id]?.pass).length;
   return (
     <nav className={`sidebar ${open ? 'open' : ''}`} aria-label="Exercises">
       <div className="sidebar-progress">
         <div className="bar">
-          <div style={{ width: `${(passed / exercises.length) * 100}%` }} />
+          <div style={{ width: `${(passed / list.length) * 100}%` }} />
         </div>
         <span>
-          {passed}/{exercises.length} solved
+          {passed}/{list.length} solved
         </span>
       </div>
-      {stages.map(({ stage, exercises: list }) => (
+      {stagesOf(list).map(({ stage, exercises: inStage }) => (
         <section key={stage}>
           <h3>Stage {stage}</h3>
           <ul>
-            {list.map((e) => {
+            {inStage.map((e) => {
               const p = progress[e.id];
               const status = !p ? 'todo' : p.pass ? 'pass' : 'fail';
               return (
@@ -80,7 +81,66 @@ function Sidebar({ current, progress, open, onClose }) {
           </ul>
         </section>
       ))}
-      <p className="sidebar-note">★ = interview problem. The rest are warm-ups that lead up to them.</p>
+      {current.track === 'react' && (
+        <p className="sidebar-note">★ = interview problem. The rest are warm-ups that lead up to them.</p>
+      )}
+    </nav>
+  );
+}
+
+// Remembers the last exercise opened in each area, so switching back returns there.
+const LAST_KEY = 'react-workshop:last-by-area';
+const areaKey = (track, set) => (set ? `${track}:${set}` : track);
+function readLast() {
+  try {
+    return JSON.parse(localStorage.getItem(LAST_KEY)) ?? {};
+  } catch {
+    return {};
+  }
+}
+function hrefForArea(track, set) {
+  const id = readLast()[areaKey(track, set)];
+  const list = listFor(track, set);
+  return `#/${list.some((e) => e.id === id) ? id : list[0]?.id}`;
+}
+
+function AreaNav({ exercise }) {
+  useEffect(() => {
+    try {
+      localStorage.setItem(LAST_KEY, JSON.stringify({ ...readLast(), [areaKey(exercise.track, exercise.set)]: exercise.id }));
+    } catch {
+      /* storage unavailable: switching areas starts at the first exercise */
+    }
+  }, [exercise]);
+
+  const react = TRACKS.find((t) => t.id === 'react');
+  return (
+    <nav className="areas" aria-label="Workshop areas">
+      {TRACKS.map((t) => (
+        <a
+          key={t.id}
+          href={hrefForArea(t.id, t.sets ? exercise.set ?? 'a' : null)}
+          className={exercise.track === t.id ? 'active' : ''}
+          aria-current={exercise.track === t.id ? 'page' : undefined}
+        >
+          {t.label}
+        </a>
+      ))}
+      {exercise.track === 'react' && (
+        <span className="sets" role="group" aria-label="React question set">
+          {react.sets.map((s) => (
+            <a
+              key={s.id}
+              href={hrefForArea('react', s.id)}
+              className={exercise.set === s.id ? 'active' : ''}
+              aria-current={exercise.set === s.id ? 'true' : undefined}
+              title={s.id === 'a' ? 'The original questions' : 'Fresh questions, same progression'}
+            >
+              {s.label}
+            </a>
+          ))}
+        </span>
+      )}
     </nav>
   );
 }
@@ -231,14 +291,15 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   const code = codeById[exercise.id] ?? loadCode(exercise.id) ?? exercise.starter;
-  const index = exercises.indexOf(exercise);
-  const prev = exercises[index - 1];
-  const next = exercises[index + 1];
+  const list = useMemo(() => listFor(exercise.track, exercise.set), [exercise.track, exercise.set]);
+  const index = list.indexOf(exercise);
+  const prev = list[index - 1];
+  const next = list[index + 1];
 
   useEffect(() => {
     setFileTab('main');
     setTab('preview');
-    document.title = `${exercise.number}. ${exercise.title} · React Interview Workshop`;
+    document.title = `${exercise.number}. ${exercise.title} · Interview Workshop`;
   }, [exercise]);
 
   const setCode = useCallback(
@@ -302,7 +363,7 @@ export default function App() {
 
   const extensions = useMemo(
     () => [
-      javascript({ jsx: true }),
+      javascript({ jsx: true, typescript: exercise.typescript }),
       autoImport(exercise.helpers),
       Prec.highest(
         keymap.of([
@@ -316,10 +377,13 @@ export default function App() {
         ])
       ),
     ],
-    [run, exercise.helpers]
+    [run, exercise.helpers, exercise.typescript]
   );
 
-  const readOnlyExtensions = useMemo(() => [javascript({ jsx: true })], []);
+  const readOnlyExtensions = useMemo(
+    () => [javascript({ jsx: true, typescript: exercise.typescript })],
+    [exercise.typescript]
+  );
   const helper = exercise.helpers.find((h) => h.name === fileTab);
   const readOnly = fileTab !== 'main';
   const shown = fileTab === 'solution' ? exercise.solution : helper?.code ?? '';
@@ -330,13 +394,14 @@ export default function App() {
         <button className="icon" aria-label="Toggle exercise list" onClick={() => setSidebarOpen((o) => !o)}>
           ☰
         </button>
-        <strong className="brand">React Interview Workshop</strong>
+        <strong className="brand">Interview Workshop</strong>
+        <AreaNav exercise={exercise} />
         <div className="pager">
           <a className={`icon ${prev ? '' : 'disabled'}`} href={prev ? `#/${prev.id}` : undefined} aria-label="Previous exercise">
             ‹
           </a>
           <span>
-            {index + 1} / {exercises.length}
+            {index + 1} / {list.length}
           </span>
           <a className={`icon ${next ? '' : 'disabled'}`} href={next ? `#/${next.id}` : undefined} aria-label="Next exercise">
             ›
@@ -352,7 +417,7 @@ export default function App() {
       </header>
 
       <div className="body">
-        <Sidebar current={exercise} progress={progress} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
+        <Sidebar current={exercise} list={list} progress={progress} open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <Description exercise={exercise} />
 
         <div className="workspace">

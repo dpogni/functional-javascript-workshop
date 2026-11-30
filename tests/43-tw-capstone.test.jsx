@@ -21,7 +21,7 @@ function setup() {
   };
 }
 
-describe('43 · Tailwind capstone: pricing section', () => {
+describe('7 · Tailwind capstone: pricing section', () => {
   test('heading: centred, bold slate-900, 30px → 36px from md', async () => {
     const { heading } = setup();
     await viewport(375);

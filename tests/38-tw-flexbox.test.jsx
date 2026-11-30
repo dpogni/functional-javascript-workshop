@@ -21,7 +21,7 @@ function setup() {
 
 const rect = (el) => el.getBoundingClientRect();
 
-describe('38 · Tailwind flexbox: inbox', () => {
+describe('2 · Tailwind flexbox: inbox', () => {
   test('header: one row, vertically centred, spread to both ends, 16px gap', () => {
     const { header } = setup();
     const s = style(header);

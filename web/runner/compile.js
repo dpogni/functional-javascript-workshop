@@ -26,8 +26,14 @@ export class CompileError extends Error {}
 export function compile(exercise, file, code) {
   let js;
   try {
+    // .ts / .tsx: strip the types (checking them is the test's job, see tests/ts.js).
+    const transforms = file.endsWith('.ts')
+      ? ['typescript', 'imports']
+      : file.endsWith('.tsx')
+        ? ['typescript', 'jsx', 'imports']
+        : ['jsx', 'imports'];
     js = transform(code, {
-      transforms: ['jsx', 'imports'],
+      transforms,
       jsxRuntime: 'automatic',
       production: true,
       filePath: file,

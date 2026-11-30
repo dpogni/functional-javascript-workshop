@@ -1,8 +1,8 @@
-# 41 · Tailwind dark mode & design tokens: stats card
+# 5 · Tailwind dark mode & design tokens: stats card
 
-**Stage:** 10 · Tailwind CSS · **Level:** Intermediate · **Topic:** Theme tokens, `@theme`, dark mode, opacity modifiers · **File:** `StatsCard.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Intermediate · **Topic:** Theme tokens, `@theme`, dark mode, opacity modifiers · **File:** `StatsCard.jsx`
 
-**Builds on:** states and variants (40). `dark:` is just another variant.  
+**Builds on:** states and variants (4). `dark:` is just another variant.  
 **New here:** using a **project theme** (custom colors, fonts, radii, shadows
 defined in CSS with `@theme`), **semantic tokens** that switch automatically in
 dark mode, and the `/opacity` color modifier.
@@ -53,7 +53,7 @@ needed. Compare with the **Target** tab, in both themes.
 
 ## Check it
 
-Press **▶ Run tests**, or `npm run check 41`.
+Press **▶ Run tests**, or `npm run check tw-5`.
 
 <details><summary>Hint</summary>
 

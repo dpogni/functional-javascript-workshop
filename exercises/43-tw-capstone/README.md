@@ -1,6 +1,6 @@
-# 43 · Tailwind capstone: pricing section
+# 7 · Tailwind capstone: pricing section
 
-**Stage:** 10 · Tailwind CSS · **Level:** Advanced · **Topic:** Everything together: responsive, states, dark mode, positioning, conditional classes · **File:** `Pricing.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Advanced · **Topic:** Everything together: responsive, states, dark mode, positioning, conditional classes · **File:** `Pricing.jsx`
 
 **Builds on:** all of stage 10.  
 **New here:** absolute positioning with transforms (`left-1/2 -translate-x-1/2`),
@@ -50,7 +50,7 @@ semibold text
 
 ## Check it
 
-Press **▶ Run tests**, or `npm run check 43`.
+Press **▶ Run tests**, or `npm run check tw-7`.
 
 <details><summary>Hint</summary>
 
@@ -124,7 +124,7 @@ when the parent is already flex or grid.
 **Conditional classes**
 
 `clsx('always', condition && 'sometimes')` keeps every class written out in
-full, so Tailwind can see them (exercise 42). Use a ternary of two *complete*
+full, so Tailwind can see them (exercise 6). Use a ternary of two *complete*
 strings when there are two alternatives, as for the button colors.
 
 **Things a reviewer would mention at work**

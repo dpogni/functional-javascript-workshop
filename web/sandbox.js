@@ -1,7 +1,7 @@
 // Parent side of the sandbox: spins up a fresh <iframe> for every job so each
 // run starts from a clean slate (no leaked timers, state or modules).
 const RUNNER_URL = new URL('runner.html', document.baseURI).href;
-const RUN_TIMEOUT = 30_000;
+const RUN_TIMEOUT = 120_000;
 
 export function createSandboxFrame() {
   const frame = document.createElement('iframe');

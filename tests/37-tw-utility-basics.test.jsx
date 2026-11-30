@@ -16,7 +16,7 @@ function setup() {
   };
 }
 
-describe('37 · Tailwind basics: profile card', () => {
+describe('1 · Tailwind basics: profile card', () => {
   test('card: white, 24px padding, 12px corners, 1px slate-200 border', async () => {
     const { card } = setup();
     const s = style(card);

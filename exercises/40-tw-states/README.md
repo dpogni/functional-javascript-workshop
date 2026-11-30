@@ -1,8 +1,8 @@
-# 40 · Tailwind states: account settings
+# 4 · Tailwind states: account settings
 
-**Stage:** 10 · Tailwind CSS · **Level:** Intermediate · **Topic:** Hover, focus, disabled, ARIA, `group` & `peer` · **File:** `AccountSettings.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Intermediate · **Topic:** Hover, focus, disabled, ARIA, `group` & `peer` · **File:** `AccountSettings.jsx`
 
-**Builds on:** utilities (37), breakpoint prefixes (39). State variants work the same way.  
+**Builds on:** utilities (1), breakpoint prefixes (3). State variants work the same way.  
 **New here:** state variants (`hover:`, `focus-visible:`, `disabled:`, ...),
 styling from ARIA attributes, and styling an element based on a **parent's**
 state (`group-*`) or a **sibling's** state (`peer-*`).
@@ -56,7 +56,7 @@ every state to match the description (and the **Target** tab).
 
 ## Check it
 
-Press **▶ Run tests**, or `npm run check 40`. (The grader simulates hover and
+Press **▶ Run tests**, or `npm run check tw-4`. (The grader simulates hover and
 focus, because a script can't move a real mouse.)
 
 <details><summary>Hint</summary>

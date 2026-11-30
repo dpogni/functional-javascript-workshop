@@ -21,7 +21,7 @@ function setup() {
 
 const dark = { dark: true };
 
-describe('41 · Tailwind dark mode & design tokens: stats card', () => {
+describe('5 · Tailwind dark mode & design tokens: stats card', () => {
   test('card uses the theme: surface, ink, card radius, card shadow, line border, 24px padding', async () => {
     const { card } = setup();
     const s = style(card);

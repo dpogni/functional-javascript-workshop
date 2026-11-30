@@ -86,5 +86,7 @@ export default defineConfig({
     // runs them through the browser workshop instead (see scripts/browser-check.js).
     exclude: ['tests/*-tw-*.test.jsx', 'node_modules/**'],
     restoreMocks: true,
+    // TypeScript exercises run the compiler; the first check takes a few seconds.
+    testTimeout: 30_000,
   },
 });

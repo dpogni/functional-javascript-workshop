@@ -1,9 +1,10 @@
 // Builds the list of exercises from the files in /exercises and /solutions.
 import { marked } from 'marked';
+import { classify, compareIds } from './tracks.js';
 
 const readmes = import.meta.glob('../exercises/*/README.md', { query: '?raw', import: 'default', eager: true });
-const starterFiles = import.meta.glob('../exercises/*/*.{js,jsx,css}', { query: '?raw', import: 'default', eager: true });
-const solutionFiles = import.meta.glob('../solutions/*/*.{js,jsx}', { query: '?raw', import: 'default', eager: true });
+const starterFiles = import.meta.glob('../exercises/*/*.{js,jsx,ts,tsx,css}', { query: '?raw', import: 'default', eager: true });
+const solutionFiles = import.meta.glob('../solutions/*/*.{js,jsx,ts,tsx}', { query: '?raw', import: 'default', eager: true });
 
 function parse(path, readme) {
   const id = path.split('/').at(-2);
@@ -24,15 +25,20 @@ function parse(path, readme) {
     .filter((p) => p.includes(`/${id}/`) && !p.endsWith(`/${file}`))
     .map((p) => ({ name: p.split('/').at(-1), code: starterFiles[p] }));
 
+  const place = classify(id);
   return {
     id,
-    number: id.slice(0, 2),
+    track: place.track,
+    set: place.set,
+    short: place.short,
+    number: String(place.n).padStart(2, '0'),
     title,
     stage: field('Stage'),
     level: field('Level'),
     topic: field('Topic'),
     interview: meta.includes('★'),
-    tailwind: id.includes('-tw-'),
+    tailwind: place.track === 'tailwind',
+    typescript: place.track === 'typescript',
     file,
     starter: starterFiles[`../exercises/${id}/${file}`],
     solution: solutionFiles[`../solutions/${id}/${file}`],
@@ -45,11 +51,18 @@ function parse(path, readme) {
 
 export const exercises = Object.entries(readmes)
   .map(([path, readme]) => parse(path, readme))
-  .sort((a, b) => a.id.localeCompare(b.id));
+  .sort((a, b) => compareIds(a.id, b.id));
 
-export const stages = [...new Set(exercises.map((e) => e.stage))].map((stage) => ({
-  stage,
-  exercises: exercises.filter((e) => e.stage === stage),
-}));
+/** The exercises in one area (and, for React, one set), in order. */
+export function listFor(track, set) {
+  return exercises.filter((e) => e.track === track && (set == null || e.set === set));
+}
+
+export function stagesOf(list) {
+  return [...new Set(list.map((e) => e.stage))].map((stage) => ({
+    stage,
+    exercises: list.filter((e) => e.stage === stage),
+  }));
+}
 
 export const byId = Object.fromEntries(exercises.map((e) => [e.id, e]));

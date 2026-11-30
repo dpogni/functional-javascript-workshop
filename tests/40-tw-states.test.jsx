@@ -17,7 +17,7 @@ function setup(props = {}) {
   };
 }
 
-describe('40 · Tailwind states: account settings', () => {
+describe('4 · Tailwind states: account settings', () => {
   test('input: full width, 1px slate-300 border, 6px corners, 8px × 12px padding', async () => {
     const { input } = setup();
     const s = style(input);

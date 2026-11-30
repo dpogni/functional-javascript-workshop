@@ -172,3 +172,19 @@ code, pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
   .actions { gap: 6px; }
   .topbar button { padding: 4px 9px; }
 }
+
+/* ---- areas (top nav) ---- */
+.areas { display: flex; align-items: center; gap: 4px; margin-left: 8px; }
+.areas > a, .areas .sets a {
+  padding: 4px 12px; border-radius: 6px; color: var(--muted); text-decoration: none; white-space: nowrap;
+}
+.areas > a:hover, .areas .sets a:hover { color: var(--text); background: var(--panel-2); }
+.areas > a.active { color: var(--text); background: var(--panel-2); box-shadow: inset 0 -2px 0 var(--orange); }
+.areas .sets { display: inline-flex; margin-left: 6px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; }
+.areas .sets a { padding: 2px 10px; font-size: 12px; }
+.areas .sets a.active { color: #111; background: var(--orange); }
+@media (max-width: 1100px) { .brand { display: none; } }
+@media (max-width: 720px) {
+  .topbar { flex-wrap: wrap; height: auto; padding-block: 6px; }
+  .areas { order: 10; width: 100%; margin-left: 0; overflow-x: auto; }
+}

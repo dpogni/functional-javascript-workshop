@@ -16,7 +16,7 @@ function setup() {
   };
 }
 
-describe('39 · Tailwind responsive: product page', () => {
+describe('3 · Tailwind responsive: product page', () => {
   test('product grid: 1 → 2 → 3 → 4 columns at sm, lg and xl', async () => {
     const { grid } = setup();
     expect(style(grid).display).toBe('grid');

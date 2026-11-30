@@ -1,6 +1,6 @@
-# 37 · Tailwind basics: profile card
+# 1 · Tailwind basics: profile card
 
-**Stage:** 10 · Tailwind CSS · **Level:** Warm-up · **Topic:** Utility classes, spacing & color scales · **File:** `ProfileCard.jsx`
+**Stage:** 1 · Tailwind CSS · **Level:** Warm-up · **Topic:** Utility classes, spacing & color scales · **File:** `ProfileCard.jsx`
 
 **Builds on:** your SCSS: every class here is one or two CSS declarations you already know.  
 **New here:** styling by composing small single-purpose classes in the markup,
@@ -64,7 +64,7 @@ medium text, **8px 16px** padding, **8px** corners, **16px** margin above
 
 ## Check it
 
-Press **▶ Run tests** in the browser workshop, or `npm run check 37` in the
+Press **▶ Run tests** in the browser workshop, or `npm run check tw-1` in the
 terminal. Tailwind exercises are graded in a real browser: the tests read the
 styles the browser actually computes, so any classes that produce the right
 result pass.
@@ -131,7 +131,7 @@ style to solid. Centre a block element with `mx-auto`.
 - Install the **Tailwind CSS IntelliSense** VS Code extension: autocomplete,
   hover previews of the generated CSS, and lint warnings for conflicting classes.
 - Long class lists are normal. Extract a **component** when markup repeats, not a
-  CSS class (see exercise 42).
+  CSS class (see exercise 6).
 - `rem` units: the scales are in rem, so the design respects the user's browser
   font size. The px numbers in this brief assume the 16px default.
 </details>
