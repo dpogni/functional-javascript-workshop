@@ -188,3 +188,14 @@ code, pre { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
   .topbar { flex-wrap: wrap; height: auto; padding-block: 6px; }
   .areas { order: 10; width: 100%; margin-left: 0; overflow-x: auto; }
 }
+
+/* TypeScript hover info and errors in the editor */
+.cm-tooltip.cm-tooltip-hover, .cm-tooltip-lint { max-width: 560px; }
+.ts-hover { padding: 6px 10px; font-size: 12.5px; }
+.ts-hover pre, .ts-completion-info {
+  margin: 0; white-space: pre-wrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px;
+}
+.ts-hover p { margin: 6px 0 0; color: var(--muted); max-width: 520px; }
+.ts-hover p, .cm-diagnostic { font-family: system-ui, sans-serif; }
+.cm-diagnostic { white-space: pre-wrap; font-size: 12.5px; }
+.cm-diagnosticSource { opacity: 0.6; font-size: 11px; }

@@ -8,6 +8,7 @@ import { registerUserModule } from './registry.js';
 import { installGlobals, runTests } from './harness.js';
 import { demos } from '../demos.jsx';
 import { buildTailwindCss, injectCss } from './tailwind.js';
+import { loadTsFiles } from '../tsFiles.js';
 import { isTailwind as isTailwindId, isTypeScript } from '../tracks.js';
 
 const testFiles = import.meta.glob('../../tests/*.test.jsx');
@@ -20,21 +21,7 @@ const tailwindFiles = import.meta.glob('../../exercises/*-tw-*/*.{js,jsx,css}', 
 const isTailwind = isTailwindId;
 
 // Files the TypeScript checker needs (tests/ts.js): TypeScript's lib files and React's types.
-const tsLibFiles = import.meta.glob('/node_modules/typescript/lib/lib.*.d.ts', { query: '?raw', import: 'default' });
-const reactTypeFiles = import.meta.glob(
-  ['/node_modules/@types/react/*.d.ts', '/node_modules/@types/react/package.json', '/node_modules/csstype/index.d.ts', '/node_modules/csstype/package.json'],
-  { query: '?raw', import: 'default' }
-);
-let tsFiles = null;
-globalThis.__tsFileLoader = () =>
-  (tsFiles ??= (async () => {
-    const map = new Map();
-    await Promise.all([
-      ...Object.entries(tsLibFiles).map(async ([path, load]) => map.set(`/lib/${path.split('/').at(-1)}`, await load())),
-      ...Object.entries(reactTypeFiles).map(async ([path, load]) => map.set(path, await load())),
-    ]);
-    return map;
-  })());
+globalThis.__tsFileLoader = loadTsFiles;
 
 /** What Tailwind should scan, and the project's theme CSS, for this exercise. */
 function tailwindContext(exercise, file, code) {

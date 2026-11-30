@@ -8,6 +8,8 @@
 // e.g.  type _1 = Expect<Equal<typeof n, number | undefined>>;
 // and `// @ts-expect-error` on the line before code that must NOT compile.
 
+import { compilerOptions } from '../web/tsConfig.js';
+
 const PRELUDE = `
 type Equal<X, Y> = (<T>() => T extends X ? 1 : 2) extends (<T>() => T extends Y ? 1 : 2) ? true : false;
 type Expect<T extends true> = T;
@@ -103,18 +105,7 @@ async function check(exercise, file, snippet) {
     getNewLine: () => '\n',
   };
 
-  const options = {
-    strict: true,
-    noEmit: true,
-    skipLibCheck: true,
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.Bundler,
-    jsx: ts.JsxEmit.ReactJSX,
-    lib: ['lib.es2023.d.ts', 'lib.dom.d.ts', 'lib.dom.iterable.d.ts'],
-    types: [],
-    allowImportingTsExtensions: true,
-  };
+  const options = compilerOptions(ts);
 
   const roots = [mainPath, '/src/__prelude.d.ts', ...(snippet != null ? [snippetPath] : [])];
   const program = ts.createProgram({ rootNames: roots, options, host });

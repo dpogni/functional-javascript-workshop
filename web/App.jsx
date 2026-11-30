@@ -16,6 +16,7 @@ import {
 } from './storage.js';
 import { runTests, createSandboxFrame, connect } from './sandbox.js';
 import { autoImport } from './autoImport.js';
+import { typescriptSupport, preloadTypeScript } from './tsLanguage.js';
 
 const idFromHash = () => {
   const id = window.location.hash.replace(/^#\/?/, '');
@@ -373,6 +374,7 @@ export default function App() {
     () => [
       javascript({ jsx: true, typescript: exercise.typescript }),
       autoImport(exercise.helpers),
+      ...(exercise.typescript ? typescriptSupport(exercise.file) : []),
       Prec.highest(
         keymap.of([
           {
@@ -385,8 +387,12 @@ export default function App() {
         ])
       ),
     ],
-    [run, exercise.helpers, exercise.typescript]
+    [run, exercise.helpers, exercise.typescript, exercise.file]
   );
+
+  useEffect(() => {
+    if (exercise.typescript) preloadTypeScript();
+  }, [exercise.typescript]);
 
   const readOnlyExtensions = useMemo(
     () => [javascript({ jsx: true, typescript: exercise.typescript })],
