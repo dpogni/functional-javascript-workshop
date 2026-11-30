@@ -107,7 +107,15 @@ function hrefForArea(track, set) {
 function AreaNav({ exercise }) {
   useEffect(() => {
     try {
-      localStorage.setItem(LAST_KEY, JSON.stringify({ ...readLast(), [areaKey(exercise.track, exercise.set)]: exercise.id }));
+      localStorage.setItem(
+        LAST_KEY,
+        JSON.stringify({
+          ...readLast(),
+          [areaKey(exercise.track, exercise.set)]: exercise.id,
+          // Which set of an area with sets (React) was used last.
+          ...(exercise.set ? { [`${exercise.track}:set`]: exercise.set } : {}),
+        })
+      );
     } catch {
       /* storage unavailable: switching areas starts at the first exercise */
     }
@@ -119,7 +127,7 @@ function AreaNav({ exercise }) {
       {TRACKS.map((t) => (
         <a
           key={t.id}
-          href={hrefForArea(t.id, t.sets ? exercise.set ?? 'a' : null)}
+          href={hrefForArea(t.id, t.sets ? (exercise.track === t.id ? exercise.set : readLast()[`${t.id}:set`] ?? 'a') : null)}
           className={exercise.track === t.id ? 'active' : ''}
           aria-current={exercise.track === t.id ? 'page' : undefined}
         >
