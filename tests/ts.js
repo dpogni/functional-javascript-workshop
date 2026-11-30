@@ -135,10 +135,14 @@ function failWith(errors) {
  * typeChecker('ts-01-annotations', 'pricing.ts') gives you:
  *   fileCompiles()          passes if the exercise file has no type errors (strict mode)
  *   compiles(snippet)       passes if a snippet that imports from the file has none
+ *   code()                  the file's source without comments
  */
 export function typeChecker(exercise, file) {
   return {
     fileCompiles: async () => failWith(await check(exercise, file, null)),
     compiles: async (snippet) => failWith(await check(exercise, file, snippet)),
+    /** The exercise file's code with comments removed (for "don't use any/as/!" checks). */
+    code: async () =>
+      (await exerciseSource(exercise, file)).replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, ''),
   };
 }
