@@ -1,6 +1,6 @@
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-10-mapped-types', 'mapped.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-10-mapped-types', 'mapped.ts');
 
 describe('10 · Mapped types: build your own utilities', () => {
   test('your file compiles under strict mode', () => fileCompiles());

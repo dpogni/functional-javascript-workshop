@@ -1,7 +1,7 @@
 import { STATUSES, canCancel, nextStatus, parseLine, summarize } from '@ex/ts-03-unions-literals/orders.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-03-unions-literals', 'orders.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-03-unions-literals', 'orders.ts');
 
 describe('3 · Unions & literal types: order status', () => {
   test('your file compiles under strict mode', () => fileCompiles());

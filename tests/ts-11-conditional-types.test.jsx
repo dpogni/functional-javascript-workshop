@@ -1,6 +1,6 @@
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-11-conditional-types', 'conditional.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-11-conditional-types', 'conditional.ts');
 
 describe('11 · Conditional types & infer', () => {
   test('your file compiles under strict mode', () => fileCompiles());

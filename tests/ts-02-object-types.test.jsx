@@ -1,7 +1,7 @@
 import { fullName, displayCity, withNickname, createUser } from '@ex/ts-02-object-types/users.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-02-object-types', 'users.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-02-object-types', 'users.ts');
 
 describe('2 · Object types: user records', () => {
   test('your file compiles under strict mode', () => fileCompiles());

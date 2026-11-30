@@ -1,7 +1,7 @@
 import { buildPath } from '@ex/ts-12-template-literals/templates.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-12-template-literals', 'templates.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-12-template-literals', 'templates.ts');
 
 describe('12 · Template literal types: typed routes', () => {
   test('your file compiles under strict mode', () => fileCompiles());

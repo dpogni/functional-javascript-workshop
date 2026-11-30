@@ -1,7 +1,7 @@
 import { first, last, pair, groupBy, uniqueBy } from '@ex/ts-05-generics/collections.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-05-generics', 'collections.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-05-generics', 'collections.ts');
 
 describe('5 · Generics: collection helpers', () => {
   test('your file compiles under strict mode', () => fileCompiles());

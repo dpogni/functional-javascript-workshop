@@ -1,7 +1,7 @@
 import { area, describeValue } from '@ex/ts-04-narrowing/shapes.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-04-narrowing', 'shapes.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-04-narrowing', 'shapes.ts');
 
 describe('4 · Narrowing & discriminated unions: shapes', () => {
   test('your file compiles under strict mode', () => fileCompiles());

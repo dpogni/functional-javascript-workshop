@@ -1,7 +1,7 @@
 import { assertNever, describePayment, feePercent } from '@ex/ts-08-exhaustive/payments.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-08-exhaustive', 'payments.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-08-exhaustive', 'payments.ts');
 
 describe('8 · Exhaustive checks with never: payment methods', () => {
   test('your file compiles under strict mode', () => fileCompiles());

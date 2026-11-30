@@ -71,6 +71,87 @@ function DarkModeFrame({ children }) {
 }
 
 export const demos = {
+  // ---- TypeScript track (exercises with a UI) ----
+  'ts-13-react-props': function Demo({ mod }) {
+    const { Button, Badge, Card } = mod;
+    return (
+      <div style={{ display: 'grid', gap: 12 }}>
+        <div>
+          <Button onClick={() => alert('Saved')}>Save</Button> <Button variant="danger">Delete</Button>{' '}
+          <Badge tone="success">Paid</Badge>
+        </div>
+        <Card title="Usage" footer="Updated today">
+          42 API calls
+        </Card>
+      </div>
+    );
+  },
+
+  'ts-14-react-events-state': function Demo({ mod }) {
+    const [sent, setSent] = useState(null);
+    return (
+      <div>
+        <mod.SignupForm onSubmit={setSent} />
+        <Note>{sent ? 'onSubmit(' + JSON.stringify(sent) + ')' : 'onSubmit not called yet'}</Note>
+      </div>
+    );
+  },
+
+  'ts-15-react-hooks': function Demo({ mod }) {
+    const [on, toggle] = mod.useToggle();
+    const [count, setCount] = mod.useLocalStorage('workshop-demo-count', 0);
+    const ref = mod.useAutoFocus();
+    return (
+      <div style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
+        <button onClick={toggle}>useToggle: {on ? 'on' : 'off'}</button>
+        <button onClick={() => setCount((c) => c + 1)}>useLocalStorage: {count} (survives reloads)</button>
+        <input ref={ref} placeholder="useAutoFocus: focused on load" />
+      </div>
+    );
+  },
+
+  'ts-16-react-context-reducer': function Demo({ mod }) {
+    const { CartProvider, useCart, cartTotal } = mod;
+    function Shop() {
+      const { state, dispatch } = useCart();
+      return (
+        <div>
+          <button onClick={() => dispatch({ type: 'add', item: { id: 'tea', name: 'Tea', price: 3 } })}>Add tea</button>{' '}
+          <button onClick={() => dispatch({ type: 'add', item: { id: 'cake', name: 'Cake', price: 4 } })}>Add cake</button>{' '}
+          <button onClick={() => dispatch({ type: 'clear' })}>Clear</button>
+          <ul>
+            {state.items.map((i) => (
+              <li key={i.id}>
+                {i.name} × {i.qty}
+              </li>
+            ))}
+          </ul>
+          <p>Total: {cartTotal(state)}</p>
+        </div>
+      );
+    }
+    return (
+      <CartProvider>
+        <Shop />
+      </CartProvider>
+    );
+  },
+
+  'ts-17-generic-components': function Demo({ mod }) {
+    const plans = [
+      { id: 'free', name: 'Free', price: 0 },
+      { id: 'pro', name: 'Pro', price: 29 },
+    ];
+    const [plan, setPlan] = useState(null);
+    return (
+      <div>
+        <mod.List items={plans} getKey={(p) => p.id} renderItem={(p) => p.name + ': ' + p.price} />
+        <mod.Select label="Plan" options={plans} value={plan} getLabel={(p) => p.name} getValue={(p) => p.id} onChange={setPlan} />
+        <Note>{plan ? 'onChange(' + JSON.stringify(plan) + ')' : 'Pick a plan'}</Note>
+      </div>
+    );
+  },
+
   '01-counter': component(),
   '02-controlled-input': component(),
   '03-list-state': component({ initialItems: ['Milk', 'Eggs'] }),

@@ -1,7 +1,7 @@
 import { isUser, parseUsers, getErrorMessage } from '@ex/ts-07-unknown-guards/parse.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-07-unknown-guards', 'parse.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-07-unknown-guards', 'parse.ts');
 
 describe('7 · unknown & type guards: parsing JSON safely', () => {
   test('your file compiles under strict mode', () => fileCompiles());

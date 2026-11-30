@@ -1,7 +1,7 @@
 import { toPublic, applyPatch, ROLE_LABELS } from '@ex/ts-09-utility-types/profile.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-09-utility-types', 'profile.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-09-utility-types', 'profile.ts');
 
 describe('9 · Utility types: user profile API', () => {
   test('your file compiles under strict mode', () => fileCompiles());

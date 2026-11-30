@@ -1,7 +1,7 @@
 import { getProp, pluck, pick, sortBy } from '@ex/ts-06-keyof/objects.ts';
 import { typeChecker } from './ts.js';
 
-const { fileCompiles, compiles, code } = typeChecker('ts-06-keyof', 'objects.ts');
+const { fileCompiles, compiles, code, rawCode } = typeChecker('ts-06-keyof', 'objects.ts');
 
 describe('6 · keyof & constraints: typed object access', () => {
   test('your file compiles under strict mode', () => fileCompiles());
