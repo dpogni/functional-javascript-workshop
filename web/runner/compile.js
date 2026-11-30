@@ -9,7 +9,7 @@ import * as tailwindMerge from 'tailwind-merge';
 
 // Read-only helper files that exercise code may import with a relative path.
 // Must be the very same module instances the tests import.
-const helperModules = import.meta.glob('../../exercises/*/{renderTracker,slowFilter,settingsStore,cn}.js', { eager: true });
+const helperModules = import.meta.glob('../../exercises/*/{renderTracker,slowFilter,settingsStore,cn,slowRank,recentStore}.js', { eager: true });
 
 const builtins = {
   react: React,
