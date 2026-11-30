@@ -179,7 +179,14 @@ const FragmentWithHeader = ({ header, children }) => (
   </>
 );
 
-function Preview({ exercise, code }) {
+const WIDTHS = [
+  { id: 'full', label: 'Fit', width: null },
+  { id: 'phone', label: 'Phone 375', width: 375 },
+  { id: 'tablet', label: 'Tablet 768', width: 768 },
+  { id: 'desktop', label: 'Desktop 1280', width: 1280 },
+];
+
+function Preview({ exercise, code, width = null }) {
   const holder = useRef(null);
   const [debounced, setDebounced] = useState(code);
 
@@ -193,6 +200,7 @@ function Preview({ exercise, code }) {
     const frame = createSandboxFrame();
     frame.className = 'preview-frame';
     frame.title = 'Live preview';
+    if (width) frame.style.width = `${width}px`;
     const disconnect = connect(frame, {
       type: 'preview',
       exercise: exercise.id,
@@ -204,9 +212,9 @@ function Preview({ exercise, code }) {
       disconnect();
       frame.remove();
     };
-  }, [exercise.id, exercise.file, debounced]);
+  }, [exercise.id, exercise.file, debounced, width]);
 
-  return <div className="preview" ref={holder} />;
+  return <div className={`preview ${width ? 'fixed-width' : ''}`} ref={holder} />;
 }
 
 export default function App() {
@@ -219,6 +227,7 @@ export default function App() {
   // Exercises whose solution has been revealed: their Solution tab stays put.
   const [revealed, setRevealed] = useState(loadRevealed);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [previewWidth, setPreviewWidth] = useState('full');
   const [busy, setBusy] = useState(false);
 
   const code = codeById[exercise.id] ?? loadCode(exercise.id) ?? exercise.starter;
@@ -397,15 +406,41 @@ export default function App() {
               <button role="tab" aria-selected={tab === 'preview'} onClick={() => setTab('preview')}>
                 Preview
               </button>
+              {exercise.tailwind && (
+                <button role="tab" aria-selected={tab === 'target'} onClick={() => setTab('target')}>
+                  Target
+                </button>
+              )}
               <button role="tab" aria-selected={tab === 'tests'} onClick={() => setTab('tests')}>
                 Test results
               </button>
+              {exercise.tailwind && tab !== 'tests' && (
+                <div className="widths" role="group" aria-label="Preview width">
+                  {WIDTHS.map((w) => (
+                    <button key={w.id} aria-pressed={previewWidth === w.id} onClick={() => setPreviewWidth(w.id)}>
+                      {w.label}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <div className="output">
               {tab === 'tests' ? (
                 <Results run={runs[exercise.id]} exercise={exercise} next={next} />
+              ) : tab === 'target' && exercise.tailwind ? (
+                <Preview
+                  key={`${exercise.id}:target`}
+                  exercise={exercise}
+                  code={exercise.solution}
+                  width={WIDTHS.find((w) => w.id === previewWidth)?.width}
+                />
               ) : (
-                <Preview key={exercise.id} exercise={exercise} code={code} />
+                <Preview
+                  key={exercise.id}
+                  exercise={exercise}
+                  code={code}
+                  width={exercise.tailwind ? WIDTHS.find((w) => w.id === previewWidth)?.width : null}
+                />
               )}
             </div>
           </section>

@@ -51,6 +51,11 @@ export function runTests({ exercise, file, code }, onTest) {
     };
     const disconnect = connect(frame, { type: 'test', exercise, file, code }, (message) => {
       if (message.type === 'test') onTest?.(message.result);
+      // Tailwind tests resize the frame to check breakpoints.
+      if (message.type === 'resize') {
+        frame.style.width = `${message.width}px`;
+        frame.style.height = `${message.height}px`;
+      }
       if (message.type === 'done') finish(message);
     });
     const timer = setTimeout(() => finish({ timedOut: true }), RUN_TIMEOUT);

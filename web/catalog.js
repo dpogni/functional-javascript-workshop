@@ -2,7 +2,7 @@
 import { marked } from 'marked';
 
 const readmes = import.meta.glob('../exercises/*/README.md', { query: '?raw', import: 'default', eager: true });
-const starterFiles = import.meta.glob('../exercises/*/*.{js,jsx}', { query: '?raw', import: 'default', eager: true });
+const starterFiles = import.meta.glob('../exercises/*/*.{js,jsx,css}', { query: '?raw', import: 'default', eager: true });
 const solutionFiles = import.meta.glob('../solutions/*/*.{js,jsx}', { query: '?raw', import: 'default', eager: true });
 
 function parse(path, readme) {
@@ -32,6 +32,7 @@ function parse(path, readme) {
     level: field('Level'),
     topic: field('Topic'),
     interview: meta.includes('★'),
+    tailwind: id.includes('-tw-'),
     file,
     starter: starterFiles[`../exercises/${id}/${file}`],
     solution: solutionFiles[`../solutions/${id}/${file}`],

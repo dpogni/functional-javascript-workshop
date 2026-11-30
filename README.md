@@ -14,6 +14,9 @@ If it has been a while since you wrote React, go in order. If you only want the
 interview problems, do the ★ ones and drop back to the warm-up before any that
 feels like too big a jump.
 
+**Stage 10 is a separate Tailwind CSS track** (exercises 37–43). It doesn't
+depend on the React stages beyond basic JSX, so you can start it any time.
+
 ### Stage 1 · State & props
 
 | # | Exercise | Level | New idea | You edit |
@@ -124,6 +127,31 @@ How to do one:
 - Suggest tooling where it applies: the `react-hooks` ESLint rules catch the
   stale-dependency and rules-of-hooks problems automatically.
 
+### Stage 10 · Tailwind CSS
+
+A practical Tailwind track for people who already know CSS well (written with
+SCSS and styled-components habits in mind). Each brief opens with a
+"Coming from SCSS" mapping, has a **Target** tab showing the finished design,
+and is graded on what the browser actually renders, so any classes that
+produce the right result pass. It uses **Tailwind v4**; the explainers point out
+where v3 codebases differ.
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 37 | [Tailwind basics: profile card](exercises/37-tw-utility-basics/README.md) | Warm-up | Utility classes, spacing & color scales | `ProfileCard.jsx` |
+| 38 | [Tailwind flexbox: inbox](exercises/38-tw-flexbox/README.md) | Warm-up | Flexbox, `shrink-0`, `min-w-0`, `truncate` | `Inbox.jsx` |
+| 39 | [Tailwind responsive: product page](exercises/39-tw-responsive/README.md) | Intermediate | Mobile-first breakpoints & grid | `ProductPage.jsx` |
+| 40 | [Tailwind states: account settings](exercises/40-tw-states/README.md) | Intermediate | `hover`, `focus-visible`, `disabled`, ARIA, `group`, `peer` | `AccountSettings.jsx` |
+| 41 | [Tailwind dark mode & design tokens](exercises/41-tw-dark-mode/README.md) | Intermediate | `@theme`, semantic tokens, `dark:`, `/opacity` | `StatsCard.jsx` |
+| 42 | [Tailwind + React: Button variants](exercises/42-tw-react-variants/README.md) | Intermediate | Variant props, `clsx` + `tailwind-merge`, the dynamic-class trap | `Button.jsx` |
+| 43 | [Tailwind capstone: pricing section](exercises/43-tw-capstone/README.md) | Advanced | Everything together | `Pricing.jsx` |
+
+**Grading Tailwind needs a real browser.** In the browser workshop that's
+automatic. From the terminal, `npm run check 37` starts a headless Chromium for
+you. The first time, install one with `npx playwright install chromium` (or
+just have Google Chrome installed). Tailwind exercises have no `watch` mode;
+use `npm run dev` for a live preview instead.
+
 ## Two ways to do the workshop
 
 Both use the same briefs and the same tests, so a solution that passes in one
@@ -196,6 +224,7 @@ npm run progress
 | `npm run check all` | Grade every exercise |
 | `npm run watch 3` | Re-grade exercise 3 every time you save |
 | `npm run verify-solutions` | Run the grader against the reference solutions (proves the tests are fair) |
+| `npx playwright install chromium` | One-time: a browser for grading the Tailwind exercises from the terminal |
 
 To start an exercise over: `git checkout -- exercises/03-list-state`.
 While `npm run dev` is running, `http://localhost:5173/playground/` renders the
@@ -225,7 +254,7 @@ tests/       ← the grader, shared by both modes
 solutions/   ← reference solutions. ⚠️ Spoilers! Look only after you pass or give up.
 web/         ← the browser workshop (UI, in-browser compiler and test runner)
 playground/  ← renders your local exercises/ files (terminal mode)
-scripts/     ← the terminal CLI
+scripts/     ← the terminal CLI (browser-check.js grades Tailwind exercises headlessly)
 ```
 
 ## Under the hood
@@ -236,6 +265,13 @@ scripts/     ← the terminal CLI
   harness (`web/runner/harness.js`) that provides Vitest's `describe` / `test` /
   `expect` / `vi` on top of `@vitest/expect`, `@vitest/spy` and
   `@sinonjs/fake-timers`.
+- Tailwind exercises (37–43): Tailwind v4's compiler runs in the page. Like
+  Tailwind's real scanner, it reads your **source code** for class names (so a
+  class built at runtime, `bg-${color}-600`, gets no CSS here either). The tests
+  read `getComputedStyle` in a real browser, resize the frame to check
+  breakpoints, and compare colors against Tailwind's own palette rendered on a
+  hidden page (`tests/tw.js`). From the terminal, `scripts/browser-check.js`
+  drives the same runner in headless Chromium through Playwright.
 - Timer exercises (14–18) use fake timers, so they run instantly and
   also check that you **clean up**: no leaked or stacked timers.
 - Tests import the code under test through the `@ex` alias (see

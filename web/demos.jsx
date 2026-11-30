@@ -46,6 +46,30 @@ function Note({ children }) {
   return <p style={{ color: '#667085', fontSize: 13 }}>{children}</p>;
 }
 
+function DemoControls({ children }) {
+  return (
+    <div style={{ display: 'flex', gap: 16, marginBottom: 16, fontSize: 13, color: '#667085' }}>{children}</div>
+  );
+}
+
+// Wraps a Tailwind demo in a light/dark switch. Dark mode in the workshop is
+// class-based: everything inside an element with class "dark" is dark.
+function DarkModeFrame({ children }) {
+  const [dark, setDark] = useState(false);
+  return (
+    <div>
+      <DemoControls>
+        <label>
+          <input type="checkbox" checked={dark} onChange={(e) => setDark(e.target.checked)} /> Dark mode
+        </label>
+      </DemoControls>
+      <div className={dark ? 'dark' : ''} style={{ background: dark ? '#020617' : '#f8fafc', padding: 16, borderRadius: 8 }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export const demos = {
   '01-counter': component(),
   '02-controlled-input': component(),
@@ -338,6 +362,66 @@ export const demos = {
         <button onClick={() => setSignedIn((s) => !s)}>{signedIn ? 'Sign out' : 'Sign in'}</button>
         <ActivityFeed user={signedIn ? { name: 'Ada' } : null} initialEvents={ACTIVITY} />
       </div>
+    );
+  },
+
+  '37-tw-utility-basics': component(),
+  '38-tw-flexbox': component(),
+  '39-tw-responsive': component(),
+
+  '40-tw-states': function Demo({ mod }) {
+    const C = mod.default;
+    const [invalid, setInvalid] = useState(false);
+    const [saving, setSaving] = useState(false);
+    return (
+      <div>
+        <DemoControls>
+          <label>
+            <input type="checkbox" checked={invalid} onChange={(e) => setInvalid(e.target.checked)} /> emailInvalid
+          </label>
+          <label>
+            <input type="checkbox" checked={saving} onChange={(e) => setSaving(e.target.checked)} /> saving
+          </label>
+        </DemoControls>
+        <C emailInvalid={invalid} saving={saving} />
+      </div>
+    );
+  },
+
+  '41-tw-dark-mode': function Demo({ mod }) {
+    const C = mod.default;
+    return (
+      <DarkModeFrame>
+        <C />
+      </DarkModeFrame>
+    );
+  },
+
+  '42-tw-react-variants': function Demo({ mod }) {
+    const Button = mod.default;
+    const row = { display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginBottom: 16 };
+    return (
+      <div>
+        {['primary', 'secondary', 'danger', 'ghost'].map((variant) => (
+          <div key={variant} style={row}>
+            <code style={{ width: 80, fontSize: 12 }}>{variant}</code>
+            <Button variant={variant} size="sm">Small</Button>
+            <Button variant={variant}>Medium</Button>
+            <Button variant={variant} size="lg">Large</Button>
+            <Button variant={variant} disabled>Disabled</Button>
+          </div>
+        ))}
+        <Note>Try Tab to see the focus ring.</Note>
+      </div>
+    );
+  },
+
+  '43-tw-capstone': function Demo({ mod }) {
+    const C = mod.default;
+    return (
+      <DarkModeFrame>
+        <C />
+      </DarkModeFrame>
     );
   },
 };

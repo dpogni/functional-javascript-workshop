@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "verify-solutions": "cross-env USE_SOLUTIONS=1 vitest run"
+    "verify-solutions": "node scripts/cli.js verify"
   },
   "devDependencies": {
     "@codemirror/autocomplete": "^6.20.4",
@@ -31,12 +31,16 @@
     "cross-env": "^10.1.0",
     "jsdom": "^31.0.0",
     "marked": "^18.2.1",
+    "playwright": "^1.63.0",
     "sucrase": "^3.35.1",
+    "tailwindcss": "^4.3.5",
     "vite": "^8.3.7",
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "clsx": "^2.1.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.1"
   }
 }

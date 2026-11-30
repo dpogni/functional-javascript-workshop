@@ -4,16 +4,21 @@ import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import * as jsxRuntime from 'react/jsx-runtime';
 import * as jsxDevRuntime from 'react/jsx-dev-runtime';
+import * as clsx from 'clsx';
+import * as tailwindMerge from 'tailwind-merge';
 
 // Read-only helper files that exercise code may import with a relative path.
 // Must be the very same module instances the tests import.
-const helperModules = import.meta.glob('../../exercises/*/{renderTracker,slowFilter,settingsStore}.js', { eager: true });
+const helperModules = import.meta.glob('../../exercises/*/{renderTracker,slowFilter,settingsStore,cn}.js', { eager: true });
 
 const builtins = {
   react: React,
   'react-dom': ReactDOM,
   'react/jsx-runtime': jsxRuntime,
   'react/jsx-dev-runtime': jsxDevRuntime,
+  // Common in Tailwind + React codebases.
+  clsx,
+  'tailwind-merge': tailwindMerge,
 };
 
 export class CompileError extends Error {}
@@ -38,7 +43,7 @@ export function compile(exercise, file, code) {
       if (helper) return helper;
     }
     throw new CompileError(
-      `Cannot import "${name}". Only "react" and this exercise's helper files are available.`
+      `Cannot import "${name}". Available: react, clsx, tailwind-merge, and this exercise's helper files.`
     );
   };
 

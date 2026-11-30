@@ -82,6 +82,9 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./tests/setup.js'],
     include: ['tests/**/*.test.{js,jsx}', 'web/**/*.test.js'],
+    // Tailwind exercises need a real browser engine to check styles; the CLI
+    // runs them through the browser workshop instead (see scripts/browser-check.js).
+    exclude: ['tests/*-tw-*.test.jsx', 'node_modules/**'],
     restoreMocks: true,
   },
 });

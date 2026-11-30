@@ -104,7 +104,90 @@ function progress() {
   }
 }
 
-function check(arg) {
+const isTailwind = (name) => name.includes('-tw-');
+
+function printBrowserResult(result) {
+  console.log(`   ${result.pass ? green('✓') : red('×')} ${result.suite ? dim(`${result.suite} > `) : ''}${result.name}`);
+  if (!result.pass && result.error) {
+    console.log(red(result.error.split('\n').map((l) => `       ${l}`).join('\n')));
+  }
+}
+
+/** Runs the jsdom exercises with Vitest. Returns { [exercise]: { passed, total } }. */
+function runVitest(targets, { useSolutions }) {
+  if (targets.length === 0) return { counts: {}, ok: true };
+  const tmp = mkdtempSync(join(tmpdir(), 'workshop-'));
+  const jsonFile = join(tmp, 'results.json');
+  const files = targets.map((e) => `tests/${e}.test.jsx`);
+  const res = spawnSync(
+    process.execPath,
+    [VITEST, 'run', ...files, '--reporter=verbose', '--reporter=json', `--outputFile.json=${jsonFile}`],
+    { cwd: ROOT, stdio: 'inherit', env: { ...process.env, USE_SOLUTIONS: useSolutions ? '1' : '' } }
+  );
+  let results = null;
+  try {
+    results = JSON.parse(readFileSync(jsonFile, 'utf8'));
+  } catch {
+    /* vitest crashed before writing results */
+  }
+  rmSync(tmp, { recursive: true, force: true });
+  const counts = {};
+  for (const e of targets) {
+    const file = results?.testResults.find((r) => r.name.replace(/\\/g, '/').endsWith(`tests/${e}.test.jsx`));
+    counts[e] = {
+      total: file?.assertionResults.length ?? 0,
+      passed: file?.assertionResults.filter((a) => a.status === 'passed').length ?? 0,
+    };
+  }
+  return { counts, ok: res.status === 0 };
+}
+
+/** Runs the Tailwind exercises in a headless browser. */
+async function runInBrowser(targets, { useSolutions }) {
+  if (targets.length === 0) return {};
+  console.log(dim(`\n Tailwind exercises run in a real browser (starting it, a few seconds)...\n`));
+  const { browserCheck } = await import('./browser-check.js');
+  let current = null;
+  const outcomes = await browserCheck(ROOT, targets, {
+    useSolutions,
+    onTest: (exercise, result) => {
+      if (exercise !== current) {
+        current = exercise;
+        console.log(bold(`\n ${exercise}`));
+      }
+      printBrowserResult(result);
+    },
+  });
+  const counts = {};
+  for (const e of targets) {
+    const o = outcomes[e];
+    if (o.compileError) console.log(red(`\n ${e}: ${o.compileError}`));
+    if (o.timedOut) console.log(red(`\n ${e}: the run did not finish (infinite loop?)`));
+    const results = o.results ?? [];
+    counts[e] = { total: results.length, passed: results.filter((r) => r.pass).length };
+  }
+  return counts;
+}
+
+async function grade(targets, { useSolutions = false } = {}) {
+  const jsdomTargets = targets.filter((e) => !isTailwind(e));
+  const browserTargets = targets.filter(isTailwind);
+  const vitest = runVitest(jsdomTargets, { useSolutions });
+  let browserCounts = {};
+  try {
+    browserCounts = await runInBrowser(browserTargets, { useSolutions });
+  } catch (err) {
+    console.error(red(`\n${err.message}\n`));
+    for (const e of browserTargets) browserCounts[e] = { total: 0, passed: 0 };
+  }
+  const counts = { ...vitest.counts, ...browserCounts };
+  return targets.map((e) => {
+    const { passed, total } = counts[e];
+    return { e, passed, total, pass: total > 0 && passed === total };
+  });
+}
+
+async function check(arg) {
   requireDeps();
   const all = arg === 'all';
   const ex = all ? null : resolveExercise(arg);
@@ -114,34 +197,10 @@ function check(arg) {
     process.exit(1);
   }
   const targets = all ? exercises : [ex];
-  const tmp = mkdtempSync(join(tmpdir(), 'workshop-'));
-  const jsonFile = join(tmp, 'results.json');
-
-  const files = targets.map((e) => `tests/${e}.test.jsx`);
-  const res = spawnSync(
-    process.execPath,
-    [VITEST, 'run', ...files, '--reporter=verbose', '--reporter=json', `--outputFile.json=${jsonFile}`],
-    { cwd: ROOT, stdio: 'inherit', env: { ...process.env, USE_SOLUTIONS: '' } }
-  );
-
-  let results = null;
-  try {
-    results = JSON.parse(readFileSync(jsonFile, 'utf8'));
-  } catch {
-    /* vitest crashed before writing results */
-  }
-  rmSync(tmp, { recursive: true, force: true });
+  const summary = await grade(targets);
 
   const p = loadProgress();
-  const summary = [];
-  for (const e of targets) {
-    const file = results?.testResults.find((r) => r.name.replace(/\\/g, '/').endsWith(`tests/${e}.test.jsx`));
-    const total = file?.assertionResults.length ?? 0;
-    const passed = file?.assertionResults.filter((a) => a.status === 'passed').length ?? 0;
-    const pass = total > 0 && passed === total;
-    p[e] = { pass, passed, total, at: new Date().toISOString() };
-    summary.push({ e, pass, passed, total });
-  }
+  for (const { e, pass, passed, total } of summary) p[e] = { pass, passed, total, at: new Date().toISOString() };
   saveProgress(p);
 
   console.log('');
@@ -160,7 +219,20 @@ function check(arg) {
     const n = summary.filter((s) => s.pass).length;
     console.log(bold(`\n  ${n}/${summary.length} exercises passing\n`));
   }
-  process.exit(summary.every((s) => s.pass) && res.status === 0 ? 0 : 1);
+  process.exit(summary.every((s) => s.pass) ? 0 : 1);
+}
+
+/** Checks the reference solutions pass (proves the tests are fair). */
+async function verify() {
+  requireDeps();
+  const summary = await grade(exercises, { useSolutions: true });
+  const failing = summary.filter((s) => !s.pass);
+  console.log(
+    failing.length === 0
+      ? green(bold(`\n  All ${summary.length} reference solutions pass.\n`))
+      : red(bold(`\n  ${failing.length} reference solution(s) fail: ${failing.map((s) => s.e).join(', ')}\n`))
+  );
+  process.exit(failing.length === 0 ? 0 : 1);
 }
 
 function watch(arg) {
@@ -170,6 +242,11 @@ function watch(arg) {
     console.error(red(`Unknown exercise "${arg ?? ''}".`));
     usage();
     process.exit(1);
+  }
+  if (isTailwind(ex)) {
+    console.log('Tailwind exercises are graded in a real browser, so watch mode is not available for them.');
+    console.log('Use `npm run dev` (live preview + Run tests), or re-run `npm run check ' + Number(ex.slice(0, 2)) + '`.');
+    process.exit(0);
   }
   console.log(dim(`Watching exercises/${ex}. Save a file to re-grade. Ctrl+C to stop.\n`));
   const child = spawn(process.execPath, [VITEST, `tests/${ex}.test.jsx`, '--reporter=verbose'], {
@@ -183,5 +260,6 @@ function watch(arg) {
 const [cmd, arg] = process.argv.slice(2);
 if (cmd === 'progress') progress();
 else if (cmd === 'check') check(arg);
+else if (cmd === 'verify') verify();
 else if (cmd === 'watch') watch(arg);
 else usage();

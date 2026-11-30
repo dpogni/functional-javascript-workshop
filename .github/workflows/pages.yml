@@ -29,6 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The Tailwind exercises are graded in a real browser.
+      - run: npx playwright install --with-deps chromium
       - run: npm run verify-solutions
       - run: npm run build
       - uses: actions/configure-pages@v5

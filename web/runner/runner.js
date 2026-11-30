@@ -7,8 +7,34 @@ import { compile, CompileError } from './compile.js';
 import { registerUserModule } from './registry.js';
 import { installGlobals, runTests } from './harness.js';
 import { demos } from '../demos.jsx';
+import { buildTailwindCss, injectCss } from './tailwind.js';
 
 const testFiles = import.meta.glob('../../tests/*.test.jsx');
+// Tailwind exercises: their other files (read-only helpers, theme.css) as text.
+const tailwindFiles = import.meta.glob('../../exercises/*-tw-*/*.{js,jsx,css}', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+const isTailwind = (exercise) => exercise.includes('-tw-');
+
+/** What Tailwind should scan, and the project's theme CSS, for this exercise. */
+function tailwindContext(exercise, file, code) {
+  const sources = [code];
+  let themeCss = '';
+  for (const [path, content] of Object.entries(tailwindFiles)) {
+    if (!path.includes(`/${exercise}/`) || path.endsWith(`/${file}`)) continue;
+    if (path.endsWith('.css')) themeCss += `${content}\n`;
+    else sources.push(content);
+  }
+  return { sources, themeCss };
+}
+
+/** Tailwind exercises start from Tailwind's own reset, not the sandbox's base styles. */
+function useTailwindPage() {
+  document.getElementById('sandbox-base')?.remove();
+}
+
 const post = (message) => window.parent.postMessage({ source: 'workshop-runner', ...message }, '*');
 
 async function runTestJob({ exercise, file, code }) {
@@ -20,6 +46,10 @@ async function runTestJob({ exercise, file, code }) {
     return;
   }
   registerUserModule(`${exercise}/${file}`, exports);
+  if (isTailwind(exercise)) {
+    useTailwindPage();
+    globalThis.__twJob = tailwindContext(exercise, file, code);
+  }
   // Focus/blur events only fire in a focused frame (see sandbox.js).
   window.focus();
   installGlobals();
@@ -46,10 +76,15 @@ class ErrorBoundary extends Component {
   }
 }
 
-function runPreviewJob({ exercise, file, code }) {
+async function runPreviewJob({ exercise, file, code }) {
   const rootEl = document.getElementById('root');
   try {
     const exports = compile(exercise, file, code);
+    if (isTailwind(exercise)) {
+      useTailwindPage();
+      document.body.style.padding = '16px';
+      injectCss(document, await buildTailwindCss(tailwindContext(exercise, file, code)));
+    }
     const Demo = demos[exercise];
     createRoot(rootEl).render(
       createElement(ErrorBoundary, null, createElement(Demo, { mod: exports }))

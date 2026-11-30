@@ -1,0 +1,43 @@
+/*
+ * Acme design system: the project's Tailwind theme (read-only).
+ * In a real app this lives in your main CSS file, next to @import "tailwindcss".
+ */
+
+/* Brand tokens: each becomes utilities, e.g. --color-brand-600 → bg-brand-600, text-brand-600 … */
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-300: #a5b4fc;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+
+  --font-display: "Avenir Next", "Segoe UI", ui-sans-serif, system-ui, sans-serif; /* font-display */
+  --radius-card: 0.875rem; /* rounded-card (14px) */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.06), 0 8px 24px rgb(15 23 42 / 0.08); /* shadow-card */
+}
+
+/*
+ * Semantic colors: one class that works in both themes.
+ * bg-surface, text-ink, text-muted, border-line / divide-line
+ */
+@theme inline {
+  --color-surface: var(--acme-surface);
+  --color-ink: var(--acme-ink);
+  --color-muted: var(--acme-muted);
+  --color-line: var(--acme-line);
+}
+
+:root {
+  --acme-surface: #ffffff;
+  --acme-ink: #0f172a;
+  --acme-muted: #64748b;
+  --acme-line: #e2e8f0;
+}
+
+.dark {
+  --acme-surface: #0f172a;
+  --acme-ink: #f1f5f9;
+  --acme-muted: #94a3b8;
+  --acme-line: #1e293b;
+}
