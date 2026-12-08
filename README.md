@@ -259,11 +259,12 @@ use `npm run dev` for a live preview instead.
 
 ## TypeScript
 
-A complete TypeScript course in 20 exercises, assuming solid JavaScript: from
+A complete TypeScript course in 23 exercises, assuming solid JavaScript: from
 annotations and object types, through generics and narrowing, to type-level
 programming (mapped, conditional and template literal types), typing React
-(props, events, hooks, context, generic components) and real-world patterns
-(typed API results, a code review of unsafe types, and a typed event emitter).
+(props, events, hooks, context, generic components), real-world patterns
+(typed API results, a code review of unsafe types, and a typed event emitter)
+and practical interview problems (sliding windows, rate limiting, latency stats).
 
 **How TypeScript exercises are graded.** Each one is checked two ways:
 
@@ -320,6 +321,17 @@ in TypeScript 7.
 | 18 | [Typed API calls: Result & validation](exercises/ts-18-api-results/README.md) | Advanced | `Result<T, E>`, async generics, guard composition | `api.ts` |
 | 19 | ★ [Code review: types that lie](exercises/ts-19-review-unsafe-types/README.md) | Advanced | `any`, `as`, `!`, `@ts-ignore`, `Object.keys` | `inventory.ts` |
 | 20 | ★ [Capstone: a typed event emitter](exercises/ts-20-typed-emitter/README.md) | Advanced | Generic maps of events, conditional rest parameters | `emitter.ts` |
+
+#### Stage 6 · Interview problems
+
+Multi-part data-structure questions as they're asked in practical screens: a
+naive version, an optimised one, then follow-ups to answer out loud.
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 21 | ★ [Sliding-window counter: from event log to ring buffer](exercises/ts-21-sliding-window-counter/README.md) | Advanced | Sliding windows, ring buffers, out-of-order events (Affirm's "timestamp bucketing") | `windowCounter.ts` |
+| 22 | ★ [Rate limiter: a sliding window per key](exercises/ts-22-rate-limiter/README.md) | Advanced | Sliding-window log, per-key state, discriminated results | `rateLimiter.ts` |
+| 23 | ★ [Latency window: averages and percentiles over time](exercises/ts-23-latency-window/README.md) | Advanced | Windowed aggregates, percentiles, nullable results | `latencyWindow.ts` |
 
 ## Two ways to do the workshop
 
