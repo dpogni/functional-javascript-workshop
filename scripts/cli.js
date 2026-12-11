@@ -29,6 +29,8 @@ const AREA_NAMES = {
   tailwind: (e) => classify(e).track === 'tailwind',
   typescript: (e) => classify(e).track === 'typescript',
   ts: (e) => classify(e).track === 'typescript',
+  recursion: (e) => classify(e).track === 'recursion',
+  rec: (e) => classify(e).track === 'recursion',
 };
 const areaLabel = (e) => {
   const c = classify(e);
@@ -64,7 +66,7 @@ const loadProgress = () => {
 };
 const saveProgress = (p) => writeFileSync(PROGRESS_FILE, JSON.stringify(p, null, 2) + '\n');
 
-/** 3 → React set A #3; r2-3 → set B #3; tw-1 → Tailwind #1; ts-5 → TypeScript #5; or a folder name. */
+/** 3 → React set A #3; r2-3 → set B #3; tw-1 → Tailwind #1; ts-5 → TypeScript #5; rec-2 → Recursion #2; or a folder name. */
 function resolveExercise(arg) {
   if (!arg) return null;
   const key = String(arg).toLowerCase();
@@ -91,7 +93,8 @@ ${bold('React interview workshop')}
                             r2-3   React set B #3
                             tw-1   Tailwind #1
                             ts-5   TypeScript #5
-  npm run check <area>    grade a whole area: react-a, react-b, tailwind, typescript
+                            rec-2  Recursion #2
+  npm run check <area>    grade a whole area: react-a, react-b, tailwind, typescript, recursion
   npm run check all       grade every exercise
   npm run watch <n>       re-grade exercise n on every save
   npm run dev             run the whole workshop in your browser (editor + grader)
@@ -223,7 +226,7 @@ async function check(arg) {
   const all = arg === 'all' || Boolean(area);
   const ex = all ? null : resolveExercise(arg);
   if (!all && !ex) {
-    console.error(red(`Unknown exercise "${arg ?? ''}".`) + ' Try 3, r2-3, tw-1, ts-5, an area name, or "all".');
+    console.error(red(`Unknown exercise "${arg ?? ''}".`) + ' Try 3, r2-3, tw-1, ts-5, rec-2, an area name, or "all".');
     usage();
     process.exit(1);
   }
@@ -237,7 +240,7 @@ async function check(arg) {
   console.log('');
   for (const { e, pass, passed, total } of summary) {
     const label = pass ? green(bold(' PASS ')) : red(bold(' FAIL '));
-    console.log(`${label} ${e.slice(0, 2)} ${title(e)}  ${dim(`(${passed}/${total} tests)`)}`);
+    console.log(`${label} ${classify(e).short} ${title(e)}  ${dim(`(${passed}/${total} tests)`)}`);
   }
   if (!all) {
     const { pass } = summary[0];

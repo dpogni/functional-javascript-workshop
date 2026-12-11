@@ -4,6 +4,7 @@
 //   r2-01-…       React, set B (fresh versions of set A, same progression)
 //   37-tw-…43-tw- Tailwind
 //   ts-01-…       TypeScript
+//   rec-01-…      Recursion
 
 export const TRACKS = [
   {
@@ -16,16 +17,18 @@ export const TRACKS = [
   },
   { id: 'tailwind', label: 'Tailwind', sets: null },
   { id: 'typescript', label: 'TypeScript', sets: null },
+  { id: 'recursion', label: 'Recursion', sets: null },
 ];
 
 const TAILWIND_OFFSET = 36; // 37-tw-… is Tailwind #1
 
 /**
  * Where an exercise belongs, and how to refer to it.
- * `short` is what you type after `npm run check` (e.g. 3, r2-3, tw-1, ts-5).
+ * `short` is what you type after `npm run check` (e.g. 3, r2-3, tw-1, ts-5, rec-2).
  */
 export function classify(id) {
   let m;
+  if ((m = /^rec-(\d\d)-/.exec(id))) return { track: 'recursion', set: null, n: Number(m[1]), short: `rec-${Number(m[1])}` };
   if ((m = /^ts-(\d\d)-/.exec(id))) return { track: 'typescript', set: null, n: Number(m[1]), short: `ts-${Number(m[1])}` };
   if ((m = /^r2-(\d\d)-/.exec(id))) return { track: 'react', set: 'b', n: Number(m[1]), short: `r2-${Number(m[1])}` };
   if ((m = /^(\d\d)-tw-/.exec(id))) {

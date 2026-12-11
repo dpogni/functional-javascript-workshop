@@ -1,6 +1,6 @@
 # Interview Workshop
 
-Practice for front-end interviews and day-to-day work, in three areas. Write
+Practice for front-end interviews and day-to-day work, in four areas. Write
 your solution in the browser (or your own editor) and get a **PASS / FAIL**
 grade from an automated test suite.
 
@@ -8,7 +8,8 @@ grade from an automated test suite.
 | --- | --- | --- |
 | **React** | Set A: 36 · Set B: 36 | Hooks, state, effects, performance, the classic live-coding problems, and code review |
 | **Tailwind** | 7 | Utility-first styling, responsive design, states, dark mode and theming, React component variants |
-| **TypeScript** | 20 | From annotations to generics, type-level programming, typed React, and real-world patterns |
+| **TypeScript** | 23 | From annotations to generics, type-level programming, typed React, and real-world patterns |
+| **Recursion** | 26 | From base cases to trees, backtracking, memoization, parsers, stack safety, and recursive React components |
 
 In the browser workshop, switch areas from the top bar. In React, the
 **Set A / Set B** switch picks the question set.
@@ -333,6 +334,81 @@ naive version, an optimised one, then follow-ups to answer out loud.
 | 22 | ★ [Rate limiter: a sliding window per key](exercises/ts-22-rate-limiter/README.md) | Advanced | Sliding-window log, per-key state, discriminated results | `rateLimiter.ts` |
 | 23 | ★ [Latency window: averages and percentiles over time](exercises/ts-23-latency-window/README.md) | Advanced | Windowed aggregates, percentiles, nullable results | `latencyWindow.ts` |
 
+## Recursion
+
+From your first base case to the recursion questions front-end interviews
+actually ask: nested data, trees, backtracking, memoization, parsers, async
+crawls, and recursive React components. Plain JavaScript, so the focus stays
+on the thinking. The classic interview questions are marked ★.
+
+Stage 1 asks you to solve each problem **without loops**, so the recursion
+can't be avoided. From stage 2 on, loops are fine for the items of one level
+and recursion handles the nesting. Some exercises count calls (keep the
+`countCall(...)` line the starter gives you), so an exponential solution
+fails with a clear message instead of hanging. Check one with
+`npm run check rec-<n>`.
+
+#### Stage 1 · Thinking recursively
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 1 | [Base case and recursive case: factorial, sum, countdown](exercises/rec-01-base-case/README.md) | Warm-up | Base case, recursive case, the call stack | `basics.js` |
+| 2 | [Recursion on strings: reverse, palindrome, count](exercises/rec-02-strings/README.md) | Warm-up | Shrinking the input: first character + the rest | `strings.js` |
+| 3 | [Recursion on arrays: sum, max, contains, count](exercises/rec-03-arrays/README.md) | Warm-up | Head and tail, or an index that moves | `arrays.js` |
+| 4 | [Smaller by half: fast power, gcd, digits, binary](exercises/rec-04-math/README.md) | Beginner | Shrinking faster than n − 1: halving, Euclid, digits | `math.js` |
+
+#### Stage 2 · Recursion on nested data
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 5 | ★ [Nested arrays: deep sum and flatten](exercises/rec-05-flatten/README.md) | Beginner | Recursing into nested structures, depth limits | `flatten.js` |
+| 6 | [Walking nested objects: count, map, freeze](exercises/rec-06-nested-objects/README.md) | Beginner | Objects and arrays together, leaves vs containers | `nested.js` |
+| 7 | ★ [Deep clone (with cycles)](exercises/rec-07-deep-clone/README.md) | Intermediate | Deep copies, Date / Map / Set, cycles with a WeakMap | `deepClone.js` |
+| 8 | ★ [Deep equality](exercises/rec-08-deep-equal/README.md) | Intermediate | Comparing two structures in parallel | `deepEqual.js` |
+| 9 | [Object paths: flatten and unflatten](exercises/rec-09-object-paths/README.md) | Intermediate | Carrying a path (prefix) down the recursion | `paths.js` |
+
+#### Stage 3 · Trees
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 10 | [Trees: count, sum, depth, leaves](exercises/rec-10-tree-basics/README.md) | Beginner | Tree nodes and children, the shape of every tree recursion | `tree.js` |
+| 11 | [Tree search: find, breadcrumbs, filter a menu](exercises/rec-11-tree-search/README.md) | Intermediate | Returning early, building a path, pruning a tree | `menu.js` |
+| 12 | ★ [Flat rows to a tree, and back](exercises/rec-12-build-tree/README.md) | Intermediate | Building a tree from parent ids, then flattening it | `categories.js` |
+| 13 | ★ [Binary search trees: insert, in-order, validate, invert](exercises/rec-13-binary-trees/README.md) | Intermediate | left / right, in-order traversal, passing bounds down | `bst.js` |
+
+#### Stage 4 · Branching recursion
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 14 | [Memoization: from exponential to linear](exercises/rec-14-memoization/README.md) | Intermediate | Overlapping subproblems, caching results, `memoize(fn)` | `memo.js` |
+| 15 | ★ [Subsets, permutations, combinations](exercises/rec-15-subsets-permutations/README.md) | Intermediate | Choose / don't choose: generating every possibility | `combinatorics.js` |
+| 16 | ★ [Generate valid strings: parentheses and phone words](exercises/rec-16-generate/README.md) | Intermediate | Backtracking with constraints: only build valid candidates | `generate.js` |
+| 17 | ★ [Coin change: count the ways, find the fewest](exercises/rec-17-coin-change/README.md) | Advanced | Recursion + memoization on a real problem, choosing the state | `coins.js` |
+| 18 | ★ [Grids: flood fill and counting islands](exercises/rec-18-flood-fill/README.md) | Intermediate | Recursing in four directions, marking visited cells | `grid.js` |
+| 19 | [N-Queens: backtracking with pruning](exercises/rec-19-n-queens/README.md) | Advanced | Place, recurse, undo; pruning the search tree | `queens.js` |
+
+#### Stage 5 · Divide and conquer
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 20 | ★ [Divide and conquer: binary search and merge sort](exercises/rec-20-divide-conquer/README.md) | Intermediate | Split in half, solve each half, combine | `sorting.js` |
+
+#### Stage 6 · Real-world recursion
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 21 | ★ [Write your own JSON.stringify](exercises/rec-21-stringify/README.md) | Advanced | Recursion that follows the shape of a format; cycles; edge cases | `stringify.js` |
+| 22 | ★ [A calculator: recursive descent parsing](exercises/rec-22-calculator/README.md) | Advanced | Mutual recursion, grammars, precedence and associativity | `calc.js` |
+| 23 | [Async recursion: crawl a tree API, fetch every page](exercises/rec-23-async-recursion/README.md) | Advanced | Recursion with promises, parallel children, cursor pagination | `crawl.js` |
+| 24 | [Too deep for recursion: explicit stacks and trampolines](exercises/rec-24-stack-safety/README.md) | Advanced | Stack overflow, converting recursion to iteration, trampolines | `deep.js` |
+
+#### Stage 7 · Recursion in React
+
+| # | Exercise | Level | New idea | You edit |
+|---|----------|-------|----------|----------|
+| 25 | [Recursive components: a file explorer](exercises/rec-25-file-tree/README.md) | Intermediate | A component that renders itself, state per node | `FileTree.jsx` |
+| 26 | ★ [Nested checkboxes with indeterminate parents](exercises/rec-26-checkbox-tree/README.md) | Advanced | Derived state over a tree, recursive updates, `indeterminate` | `CheckboxTree.jsx` |
+
 ## Two ways to do the workshop
 
 Both use the same briefs and the same tests, so a solution that passes in one
@@ -389,6 +465,7 @@ npm run progress
    npm run check r2-3     # React set B, exercise 3
    npm run check tw-1     # Tailwind, exercise 1
    npm run check ts-5     # TypeScript, exercise 5
+   npm run check rec-2    # Recursion, exercise 2
    ```
 
    You get each requirement listed as ✓/×, then a final verdict:
@@ -405,7 +482,7 @@ npm run progress
 
 | Command | What it does |
 |---------|--------------|
-| `npm run check react-a` (or `react-b`, `tailwind`, `typescript`) | Grade a whole area |
+| `npm run check react-a` (or `react-b`, `tailwind`, `typescript`, `recursion`) | Grade a whole area |
 | `npm run check all` | Grade every exercise |
 | `npm run watch 3` | Re-grade exercise 3 every time you save |
 | `npm run verify-solutions` | Run the grader against the reference solutions (proves the tests are fair) |

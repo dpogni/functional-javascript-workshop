@@ -2,6 +2,7 @@
 // `mod` is the module compiled from the code in the editor.
 import { useEffect, useState } from 'react';
 import { demosSetB } from './demosSetB.jsx';
+import { demosRecursion } from './demosRecursion.jsx';
 import {
   FILE_TREE,
   TABLE_COLUMNS,
@@ -73,6 +74,7 @@ function DarkModeFrame({ children }) {
 
 export const demos = {
   ...demosSetB,
+  ...demosRecursion,
   // ---- TypeScript track (exercises with a UI) ----
   'ts-13-react-props': function Demo({ mod }) {
     const { Button, Badge, Card } = mod;

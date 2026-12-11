@@ -56,6 +56,8 @@ async function runTestJob({ exercise, file, code }) {
     globalThis.__twJob = tailwindContext(exercise, file, code);
   }
   if (isTypeScript(exercise)) globalThis.__tsJob = { exercise, file, code };
+  // Some tests also read the code itself (e.g. "solve it without a loop"), see tests/source.js.
+  globalThis.__sourceJob = { exercise, file, code };
   // Focus/blur events only fire in a focused frame (see sandbox.js).
   window.focus();
   installGlobals();
@@ -69,12 +71,14 @@ async function runTestJob({ exercise, file, code }) {
   post({ type: 'done', results });
 }
 
-// Exercises without a UI (most of the TypeScript track).
-function NoPreview() {
+// Exercises without a UI (most of the TypeScript and Recursion tracks).
+function NoPreview({ exercise }) {
   return createElement(
     'p',
     { style: { color: '#667085' } },
-    'This exercise has no UI to preview. Write the code, then press Run tests to check it, types included.'
+    `This exercise has no UI to preview. Write the code, then press Run tests to check it${
+      isTypeScript(exercise) ? ', types included' : ''
+    }.`
   );
 }
 
@@ -102,7 +106,7 @@ async function runPreviewJob({ exercise, file, code }) {
     }
     const Demo = demos[exercise] ?? NoPreview;
     createRoot(rootEl).render(
-      createElement(ErrorBoundary, null, createElement(Demo, { mod: exports }))
+      createElement(ErrorBoundary, null, createElement(Demo, { mod: exports, exercise }))
     );
   } catch (err) {
     rootEl.innerHTML = '';
